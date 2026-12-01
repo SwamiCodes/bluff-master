@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme {
+  --color-arena-bg: var(--arena-bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+  --color-felt-base: var(--felt-base);
+  --color-felt-light: var(--felt-light);
+  --color-trim-dark: var(--trim-dark);
+  --color-gold: var(--gold);
+  --color-gold-highlight: var(--gold-highlight);
+  --color-on-gold: var(--on-gold);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-card-face: var(--card-face);
+  --color-suit-black: var(--suit-black);
+  --color-suit-red: var(--suit-red);
+  --color-challenge: var(--challenge);
+  --color-danger-text: var(--danger-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-mono);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--arena-bg);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.arena-scroll-locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible accessible focus ring (DESIGN-SYSTEM.md §3 & §8) */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Responsive Arena Shell foundation (RESPONSIVE.md §3) */
+.arena-shell {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh;
+  padding-top: max(4px, env(safe-area-inset-top, 0px));
+  padding-right: max(4px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(4px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  isolation: isolate;
+  background: radial-gradient(circle at 50% 42%, #11221b 0%, var(--arena-bg) 70%);
+}
+
+.arena-shell > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.hand-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hand-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.arena-overlay {
+  max-block-size: 100%;
+  overflow: auto;
+}

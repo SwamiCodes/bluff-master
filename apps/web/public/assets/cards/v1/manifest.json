@@ -1,0 +1,381 @@
+{
+  "version": "v1",
+  "status": "m1_complete_final_deck",
+  "license": "Original Free Arena artwork — see LICENSES.md",
+  "viewBox": "0 0 150 210",
+  "approvedTypography": "optionA",
+  "fullDeckGenerated": true,
+  "faceCount": 52,
+  "courtCount": 12,
+  "totalFaceBytes": 254390,
+  "back": {
+    "path": "/assets/cards/v1/back.svg",
+    "bytes": 2842
+  },
+  "faces": {
+    "A-spades": {
+      "rank": "A",
+      "suit": "spades",
+      "category": "ace",
+      "path": "/assets/cards/v1/faces/A-spades.svg",
+      "bytes": 3070
+    },
+    "2-spades": {
+      "rank": "2",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/2-spades.svg",
+      "bytes": 2651
+    },
+    "3-spades": {
+      "rank": "3",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/3-spades.svg",
+      "bytes": 3207
+    },
+    "4-spades": {
+      "rank": "4",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/4-spades.svg",
+      "bytes": 3306
+    },
+    "5-spades": {
+      "rank": "5",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/5-spades.svg",
+      "bytes": 3908
+    },
+    "6-spades": {
+      "rank": "6",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/6-spades.svg",
+      "bytes": 4284
+    },
+    "7-spades": {
+      "rank": "7",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/7-spades.svg",
+      "bytes": 4425
+    },
+    "8-spades": {
+      "rank": "8",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/8-spades.svg",
+      "bytes": 5491
+    },
+    "9-spades": {
+      "rank": "9",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/9-spades.svg",
+      "bytes": 5530
+    },
+    "10-spades": {
+      "rank": "10",
+      "suit": "spades",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/10-spades.svg",
+      "bytes": 6617
+    },
+    "J-spades": {
+      "rank": "J",
+      "suit": "spades",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/J-spades.svg",
+      "bytes": 7162
+    },
+    "Q-spades": {
+      "rank": "Q",
+      "suit": "spades",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/Q-spades.svg",
+      "bytes": 8122
+    },
+    "K-spades": {
+      "rank": "K",
+      "suit": "spades",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/K-spades.svg",
+      "bytes": 8998
+    },
+    "A-hearts": {
+      "rank": "A",
+      "suit": "hearts",
+      "category": "ace",
+      "path": "/assets/cards/v1/faces/A-hearts.svg",
+      "bytes": 2369
+    },
+    "2-hearts": {
+      "rank": "2",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/2-hearts.svg",
+      "bytes": 2307
+    },
+    "3-hearts": {
+      "rank": "3",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/3-hearts.svg",
+      "bytes": 2777
+    },
+    "4-hearts": {
+      "rank": "4",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/4-hearts.svg",
+      "bytes": 2790
+    },
+    "5-hearts": {
+      "rank": "5",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/5-hearts.svg",
+      "bytes": 3306
+    },
+    "6-hearts": {
+      "rank": "6",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/6-hearts.svg",
+      "bytes": 3596
+    },
+    "7-hearts": {
+      "rank": "7",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/7-hearts.svg",
+      "bytes": 3651
+    },
+    "8-hearts": {
+      "rank": "8",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/8-hearts.svg",
+      "bytes": 4631
+    },
+    "9-hearts": {
+      "rank": "9",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/9-hearts.svg",
+      "bytes": 4584
+    },
+    "10-hearts": {
+      "rank": "10",
+      "suit": "hearts",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/10-hearts.svg",
+      "bytes": 5585
+    },
+    "J-hearts": {
+      "rank": "J",
+      "suit": "hearts",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/J-hearts.svg",
+      "bytes": 7206
+    },
+    "Q-hearts": {
+      "rank": "Q",
+      "suit": "hearts",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/Q-hearts.svg",
+      "bytes": 8186
+    },
+    "K-hearts": {
+      "rank": "K",
+      "suit": "hearts",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/K-hearts.svg",
+      "bytes": 8474
+    },
+    "A-clubs": {
+      "rank": "A",
+      "suit": "clubs",
+      "category": "ace",
+      "path": "/assets/cards/v1/faces/A-clubs.svg",
+      "bytes": 3120
+    },
+    "2-clubs": {
+      "rank": "2",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/2-clubs.svg",
+      "bytes": 3310
+    },
+    "3-clubs": {
+      "rank": "3",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/3-clubs.svg",
+      "bytes": 4031
+    },
+    "4-clubs": {
+      "rank": "4",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/4-clubs.svg",
+      "bytes": 4295
+    },
+    "5-clubs": {
+      "rank": "5",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/5-clubs.svg",
+      "bytes": 5062
+    },
+    "6-clubs": {
+      "rank": "6",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/6-clubs.svg",
+      "bytes": 5603
+    },
+    "7-clubs": {
+      "rank": "7",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/7-clubs.svg",
+      "bytes": 5909
+    },
+    "8-clubs": {
+      "rank": "8",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/8-clubs.svg",
+      "bytes": 7140
+    },
+    "9-clubs": {
+      "rank": "9",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/9-clubs.svg",
+      "bytes": 7344
+    },
+    "10-clubs": {
+      "rank": "10",
+      "suit": "clubs",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/10-clubs.svg",
+      "bytes": 8596
+    },
+    "J-clubs": {
+      "rank": "J",
+      "suit": "clubs",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/J-clubs.svg",
+      "bytes": 7861
+    },
+    "Q-clubs": {
+      "rank": "Q",
+      "suit": "clubs",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/Q-clubs.svg",
+      "bytes": 9181
+    },
+    "K-clubs": {
+      "rank": "K",
+      "suit": "clubs",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/K-clubs.svg",
+      "bytes": 9675
+    },
+    "A-diamonds": {
+      "rank": "A",
+      "suit": "diamonds",
+      "category": "ace",
+      "path": "/assets/cards/v1/faces/A-diamonds.svg",
+      "bytes": 1965
+    },
+    "2-diamonds": {
+      "rank": "2",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/2-diamonds.svg",
+      "bytes": 1765
+    },
+    "3-diamonds": {
+      "rank": "3",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/3-diamonds.svg",
+      "bytes": 2099
+    },
+    "4-diamonds": {
+      "rank": "4",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/4-diamonds.svg",
+      "bytes": 1976
+    },
+    "5-diamonds": {
+      "rank": "5",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/5-diamonds.svg",
+      "bytes": 2356
+    },
+    "6-diamonds": {
+      "rank": "6",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/6-diamonds.svg",
+      "bytes": 2510
+    },
+    "7-diamonds": {
+      "rank": "7",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/7-diamonds.svg",
+      "bytes": 2429
+    },
+    "8-diamonds": {
+      "rank": "8",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/8-diamonds.svg",
+      "bytes": 3273
+    },
+    "9-diamonds": {
+      "rank": "9",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/9-diamonds.svg",
+      "bytes": 3090
+    },
+    "10-diamonds": {
+      "rank": "10",
+      "suit": "diamonds",
+      "category": "number",
+      "path": "/assets/cards/v1/faces/10-diamonds.svg",
+      "bytes": 3955
+    },
+    "J-diamonds": {
+      "rank": "J",
+      "suit": "diamonds",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/J-diamonds.svg",
+      "bytes": 6358
+    },
+    "Q-diamonds": {
+      "rank": "Q",
+      "suit": "diamonds",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/Q-diamonds.svg",
+      "bytes": 7350
+    },
+    "K-diamonds": {
+      "rank": "K",
+      "suit": "diamonds",
+      "category": "court",
+      "path": "/assets/cards/v1/faces/K-diamonds.svg",
+      "bytes": 7904
+    }
+  }
+}

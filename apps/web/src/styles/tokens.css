@@ -1,0 +1,69 @@
+/* Free Arena — Semantic Design Tokens (DESIGN-SYSTEM.md v1.0) */
+:root {
+  /* Palette */
+  --arena-bg: #0b1412;
+  --surface: #162820;
+  --surface-raised: #20372b;
+  --border-subtle: #34483d;
+  --border-control: #738b7b;
+  --felt-base: #164b35;
+  --felt-light: #246b49;
+  --trim-dark: #493224;
+  --gold: #d6b77b;
+  --gold-highlight: #e5c58b;
+  --on-gold: #17221a;
+  --text-primary: #f4f5f2;
+  --text-secondary: #a9bcb0;
+  --text-muted: #89968d;
+  --card-face: #fffdf3;
+  --suit-black: #111111;
+  --suit-red: #c81020;
+  --challenge: #873f36;
+  --challenge-hover: #9a493f;
+  --danger-text: #f0b3a7;
+  --success: #73c99a;
+  --warning: #e5c58b;
+  --focus: #f2d89d;
+
+  /* Typography */
+  --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-dialog: 16px;
+
+  /* Shadows */
+  --shadow-control: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --shadow-dialog: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 2px 5px rgba(0, 0, 0, 0.25);
+  --shadow-selection: 0 0 0 2px var(--gold), 0 4px 12px rgba(214, 183, 123, 0.3);
+
+  /* Touch & layout */
+  --touch-target-min: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion durations (ANIMATIONS.md proposed defaults) */
+  --duration-press: 90ms;
+  --duration-select: 130ms;
+  --duration-dialog: 160ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-select: 0ms;
+    --duration-dialog: 0ms;
+  }
+}
+
+:root[data-reduced-motion='true'] {
+  --duration-press: 0ms;
+  --duration-select: 0ms;
+  --duration-dialog: 0ms;
+}

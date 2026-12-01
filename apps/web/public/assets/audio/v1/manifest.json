@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "engine": "Web Audio API procedural synthesis (original, zero external CDN dependencies)",
+  "defaults": {
+    "soundEffects": true,
+    "backgroundMusic": false,
+    "masterGain": 0.75,
+    "effectsGain": 0.65,
+    "musicGain": 0.2
+  },
+  "cues": [
+    { "id": "shuffle", "category": "deck", "description": "Riffle-inspired paper-edge cascade with soft felt settle" },
+    { "id": "deal", "category": "deck", "description": "Soft rate-limited paper card slide" },
+    { "id": "select", "category": "hand", "description": "Crisp short card lift snap" },
+    { "id": "deselect", "category": "hand", "description": "Soft card settle tick" },
+    { "id": "slide", "category": "play", "description": "Airy linen-on-felt card slide" },
+    { "id": "land", "category": "play", "description": "Warm felt-table placement thump" },
+    { "id": "button", "category": "ui", "description": "Subtle muted wood/felt tap" },
+    { "id": "pass", "category": "turn", "description": "Soft restrained pass knock" },
+    { "id": "challenge", "category": "bluff", "description": "Restrained acoustic tension accent + card snap" },
+    { "id": "flip", "category": "bluff", "description": "Crisp card turn/reveal snap" },
+    { "id": "collect", "category": "pile", "description": "Paper sweep and stack gather" },
+    { "id": "timer_warning", "category": "timer", "description": "Quiet single wooden chime at <=5s remaining" },
+    { "id": "victory", "category": "result", "description": "Restrained major triad arpeggio for confirmed winner" },
+    { "id": "ambient_music", "category": "music", "description": "Optional low-volume felt-lounge pad loop (OFF by default)" }
+  ],
+  "license": "Original procedural synthesis created for Free Arena — Bluff (V1). All rights owned by project."
+}

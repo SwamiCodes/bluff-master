@@ -1,0 +1,26 @@
+# Render Blueprint — Free Arena Bluff Single-Instance Web Service
+# Note: In-memory room state requires single-instance deployment (no horizontal autoscaling).
+services:
+  - type: web
+    name: free-arena-bluff-server
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm --workspace @free-arena/server run build
+    startCommand: npm --workspace @free-arena/server run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOWED_ORIGINS
+        sync: false # Set to your production Vercel frontend URL (e.g. https://free-arena-bluff.vercel.app)
+      - key: ALLOW_LAN_ORIGINS
+        value: "false"
+      - key: MAX_ROOMS
+        value: "50"
+      - key: MAX_CONNECTIONS
+        value: "200"
+      - key: ADMIN_METRICS_TOKEN
+        generateValue: true

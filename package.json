@@ -1,0 +1,39 @@
+{
+  "name": "free-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free Arena — Bluff card game (UI-first workspace)",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "packages/contracts",
+    "packages/game-core",
+    "packages/cpu",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @free-arena/web run dev",
+    "dev:server": "npm --workspace @free-arena/server run dev",
+    "build": "npm --workspace @free-arena/contracts run build && npm --workspace @free-arena/game-core run build && npm --workspace @free-arena/cpu run build && npm --workspace @free-arena/server run build && npm --workspace @free-arena/web run build",
+    "typecheck": "npm --workspace @free-arena/contracts run typecheck && npm --workspace @free-arena/game-core run typecheck && npm --workspace @free-arena/cpu run typecheck && npm --workspace @free-arena/server run typecheck && npm --workspace @free-arena/web run typecheck",
+    "lint": "npm --workspace @free-arena/contracts run lint && npm --workspace @free-arena/game-core run lint && npm --workspace @free-arena/cpu run lint && npm --workspace @free-arena/server run lint && npm --workspace @free-arena/web run lint",
+    "test": "npm --workspace @free-arena/contracts run test && npm --workspace @free-arena/game-core run test && npm --workspace @free-arena/cpu run test && npm --workspace @free-arena/server run test && npm --workspace @free-arena/web run test",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.1",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.8"
+  }
+}
