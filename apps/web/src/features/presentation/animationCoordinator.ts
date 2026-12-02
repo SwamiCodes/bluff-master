@@ -82,6 +82,24 @@ export type TransientEffect =
     }
   | {
       id: string;
+      kind: 'bluff_called';
+      challengerName: string;
+      claimantName: string;
+      center: Point2D;
+      startedAt: number;
+      durationMs: number;
+    }
+  | {
+      id: string;
+      kind: 'new_round';
+      openerName: string;
+      isLocalOpener: boolean;
+      center: Point2D;
+      startedAt: number;
+      durationMs: number;
+    }
+  | {
+      id: string;
       kind: 'victory_burst';
       winnerName: string;
       center: Point2D;
@@ -276,7 +294,21 @@ export class PresentationCoordinator {
         break;
       }
 
-      case 'CHALLENGE_ACCEPTED':
+      case 'CHALLENGE_ACCEPTED': {
+        const challenger = ctx.seatOrder.find((s) => s.id === event.actorId);
+        const claimant = ctx.seatOrder.find((s) => s.id === event.recipientId);
+        this.scheduleEffect({
+          id: this.nextId('bluff-called'),
+          kind: 'bluff_called',
+          challengerName: challenger?.name ?? 'Player',
+          claimantName: claimant?.name ?? 'Player',
+          center: { x: ctx.centerPile.x, y: Math.max(46, ctx.centerPile.y - 68) },
+          startedAt: Date.now(),
+          durationMs: dur(380),
+        });
+        break;
+      }
+
       case 'REVEAL_RESOLVED': {
         if (event.revealedCards && event.revealedCards.length > 0) {
           this.scheduleEffect({
@@ -285,7 +317,8 @@ export class PresentationCoordinator {
             challengerId: event.actorId ?? ctx.localPlayerId,
             claimantId: event.recipientId ?? '',
             revealedCards: event.revealedCards,
-            claimWasTrue: Boolean(event.summary?.toLowerCase().includes('true')),
+            claimWasTrue:
+              event.isTruthful ?? Boolean(event.summary?.toLowerCase().includes('true')),
             startedAt: Date.now(),
             durationMs: dur(MOTION_DURATIONS.challengeReveal),
           });
@@ -311,6 +344,22 @@ export class PresentationCoordinator {
           toPoint,
           startedAt: Date.now(),
           durationMs: dur(MOTION_DURATIONS.pileCollection),
+        });
+        break;
+      }
+
+      case 'ROUND_STARTED': {
+        const openerId = event.nextRoundOpenerId ?? event.actorId ?? ctx.localPlayerId;
+        const isLocalOpener = openerId === ctx.localPlayerId;
+        const openerSeat = ctx.seatOrder.find((s) => s.id === openerId);
+        this.scheduleEffect({
+          id: this.nextId('new-round'),
+          kind: 'new_round',
+          openerName: openerSeat?.name ?? 'Player',
+          isLocalOpener,
+          center: { x: ctx.centerPile.x, y: Math.max(46, ctx.centerPile.y - 72) },
+          startedAt: Date.now(),
+          durationMs: dur(680),
         });
         break;
       }

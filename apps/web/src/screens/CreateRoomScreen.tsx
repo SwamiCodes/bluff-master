@@ -65,7 +65,7 @@ export function CreateRoomScreen() {
     <PortraitShell maxWidthClass="max-w-lg">
       <div data-testid="create-room-screen" className="flex flex-col gap-5">
         <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <GameButton
               variant="icon"
               aria-label="Back to Multiplayer"
@@ -75,14 +75,26 @@ export function CreateRoomScreen() {
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </GameButton>
-            <h1 className="text-xl font-semibold text-text-primary">Create Room</h1>
+            <div>
+              <div className="text-[10px] font-bold tracking-[0.2em] text-gold/85 uppercase">
+                Host Private Table
+              </div>
+              <h1 className="text-xl font-bold tracking-tight text-text-primary">Create Room</h1>
+            </div>
           </div>
+          <span className="rounded-full border border-gold/45 bg-[#12201A]/85 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-gold-highlight uppercase">
+            2–8 Players
+          </span>
         </header>
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-4 rounded-[var(--radius-dialog)] border border-border-subtle bg-surface/75 p-5 shadow-[var(--shadow-dialog)]"
+          className="relative flex flex-col gap-4 overflow-hidden rounded-[var(--radius-dialog)] border border-gold/35 bg-[#12201A]/85 p-5 shadow-[0_18px_44px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(229,197,139,0.2)] backdrop-blur-md"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-gold-highlight/70 to-transparent"
+          />
           <TextField
             label="Your nickname"
             value={nickname}
@@ -109,8 +121,8 @@ export function CreateRoomScreen() {
                   className={[
                     'min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border text-sm font-semibold transition-colors',
                     maxPlayers === count
-                      ? 'border-gold-highlight bg-gold text-on-gold shadow-[var(--shadow-control)]'
-                      : 'border-border-subtle bg-surface text-text-secondary hover:border-border-control hover:text-text-primary',
+                      ? 'border-[#FFF1CC]/60 bg-gradient-to-b from-[#EED49B] to-[#C49A56] text-[#141F17] font-bold shadow-[0_4px_12px_rgba(214,183,123,0.28),inset_0_1px_0_rgba(255,255,255,0.4)]'
+                      : 'border-gold/20 bg-[#0A1310]/85 text-text-secondary hover:border-gold/55 hover:text-text-primary',
                   ].join(' ')}
                 >
                   {count}

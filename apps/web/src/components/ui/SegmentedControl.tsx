@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="inline-flex flex-wrap gap-1.5 rounded-[var(--radius-control)] border border-border-subtle bg-surface p-1"
+        className="inline-flex flex-wrap gap-1.5 rounded-[var(--radius-control)] border border-gold/25 bg-[#0A1310]/85 p-1 shadow-inner"
       >
         {options.map((option) => {
           const isSelected = option.value === value;
@@ -50,11 +50,11 @@ export function SegmentedControl<T extends string>({
               }}
               className={[
                 'flex min-h-[44px] flex-1 flex-col items-center justify-center rounded-[8px] px-3 py-1.5',
-                'cursor-pointer text-center transition-colors duration-[var(--duration-press)]',
+                'cursor-pointer text-center transition-all duration-[var(--duration-press)]',
                 'disabled:cursor-not-allowed disabled:opacity-45',
                 isSelected
-                  ? 'bg-gold text-on-gold font-semibold shadow-[var(--shadow-control)]'
-                  : 'bg-transparent text-text-secondary hover:bg-surface-raised hover:text-text-primary',
+                  ? 'bg-gradient-to-b from-[#EED49B] to-[#C49A56] text-[#141F17] font-bold shadow-[0_4px_12px_rgba(214,183,123,0.26),inset_0_1px_0_rgba(255,255,255,0.4)]'
+                  : 'bg-transparent text-text-secondary hover:bg-surface-raised/80 hover:text-text-primary',
               ].join(' ')}
             >
               <span className="text-sm leading-tight">{option.label}</span>

@@ -537,14 +537,25 @@ function executeCallBluff(
     return makeReject(state, actionId, 'ACTION_UNAVAILABLE', 'Claimant seat not found.');
   }
 
-  // Truthful ONLY if every card in the latest claimed batch matches the claimed rank
-  const claimWasTrue = claim.batch.every((card) => card.rank === claim.rank);
-  const collector = claimWasTrue ? challenger : claimant;
+  // Truthful ONLY if every card in the latest claimed batch matches the claimed rank (suits ignored)
+  const isTruthful = claim.batch.every((card) => card.rank === claim.rank);
+  const isBluff = !isTruthful;
+  const challengeWinner = isTruthful ? claimant : challenger;
+  const challengeLoser = isTruthful ? challenger : claimant;
+  const pileCollector = challengeLoser;
   const collectedCount = state.centerPile.length;
 
   const nextSeats = state.seats.map((s) =>
-    s.id === collector.id ? { ...s, hand: [...s.hand, ...state.centerPile] } : s,
+    s.id === pileCollector.id ? { ...s, hand: [...s.hand, ...state.centerPile] } : s,
   );
+
+  // Final Claim Option A + Truthful Challenge: challenger collects pile, claimant WINS (no new round!)
+  const matchEndsOnTruthfulFinalClaim = state.finalClaimPending && isTruthful;
+  const openerSeat = matchEndsOnTruthfulFinalClaim
+    ? null
+    : (nextSeats.find((s) => s.id === challengeWinner.id && s.connection !== 'removed') ??
+      nextSeats.find((s) => s.id === findNextEligibleSeatId(nextSeats, challengeWinner.id)) ??
+      null);
 
   const challengeReveal = {
     challengerId: challenger.id,
@@ -554,45 +565,74 @@ function executeCallBluff(
     claimedRank: claim.rank,
     claimedCount: claim.count,
     revealedCards: [...claim.batch],
-    claimWasTrue,
-    collectorId: collector.id,
-    collectorName: collector.name,
+    claimWasTrue: isTruthful,
+    isTruthful,
+    isBluff,
+    challengeWinnerId: challengeWinner.id,
+    challengeWinnerName: challengeWinner.name,
+    challengeLoserId: challengeLoser.id,
+    challengeLoserName: challengeLoser.name,
+    pileCollectorId: pileCollector.id,
+    collectorId: pileCollector.id,
+    collectorName: pileCollector.name,
     pileCountCollected: collectedCount,
+    nextRoundOpenerId: openerSeat?.id ?? null,
+    nextRoundOpenerName: openerSeat?.name ?? null,
   };
 
-  const nextSuccessfulChallenges = claimWasTrue
-    ? state.successfulChallenges
-    : state.successfulChallenges + 1;
+  const nextSuccessfulChallenges = isBluff
+    ? state.successfulChallenges + 1
+    : state.successfulChallenges;
 
-  const revealSummary = claimWasTrue
-    ? `${challenger.name} challenged ${claimant.name} · Claim was true · ${challenger.name} collects ${collectedCount}`
-    : `${challenger.name} caught ${claimant.name} bluffing · ${claimant.name} collects ${collectedCount}`;
+  const cardWord = collectedCount === 1 ? 'card' : 'cards';
+  const revealSummary = isTruthful
+    ? `TRUE CLAIM! ${claimant.name} was telling the truth · ${pileCollector.name} takes ${collectedCount} ${cardWord}${openerSeat ? ` · ${openerSeat.name} starts the next round` : ''}`
+    : `BLUFF CAUGHT! ${claimant.name} was bluffing · ${pileCollector.name} takes ${collectedCount} ${cardWord}${openerSeat ? ` · ${openerSeat.name} starts the next round` : ''}`;
 
+  const nextVersion = state.stateVersion + 1;
   const baseEvents: PresentationEvent[] = [
     {
       matchId: state.matchId,
-      eventId: `${state.matchId}-reveal-v${state.stateVersion + 1}`,
-      stateVersion: state.stateVersion + 1,
+      eventId: `${state.matchId}-challenge-v${nextVersion}`,
+      stateVersion: nextVersion,
+      type: 'CHALLENGE_ACCEPTED',
+      actorId: challenger.id,
+      recipientId: claimant.id,
+      claimedRank: claim.rank,
+      summary: `BLUFF CALLED! ${challenger.name} challenged ${claimant.name}`,
+    },
+    {
+      matchId: state.matchId,
+      eventId: `${state.matchId}-reveal-v${nextVersion}`,
+      stateVersion: nextVersion,
       type: 'REVEAL_RESOLVED',
       actorId: challenger.id,
       recipientId: claimant.id,
       claimedRank: claim.rank,
       revealedCards: [...claim.batch],
-      summary: claimWasTrue ? 'Claim was true' : 'Bluff caught',
+      isTruthful,
+      isBluff,
+      challengeWinnerId: challengeWinner.id,
+      challengeLoserId: challengeLoser.id,
+      nextRoundOpenerId: openerSeat?.id ?? null,
+      summary: isTruthful ? 'TRUE CLAIM!' : 'BLUFF CAUGHT!',
     },
     {
       matchId: state.matchId,
-      eventId: `${state.matchId}-collect-v${state.stateVersion + 1}`,
-      stateVersion: state.stateVersion + 1,
+      eventId: `${state.matchId}-collect-v${nextVersion}`,
+      stateVersion: nextVersion,
       type: 'PILE_TRANSFERRED',
-      recipientId: collector.id,
+      actorId: challengeWinner.id,
+      recipientId: pileCollector.id,
       count: collectedCount,
-      summary: `${collector.name} collects ${collectedCount} cards`,
+      challengeWinnerId: challengeWinner.id,
+      challengeLoserId: challengeLoser.id,
+      summary: `${pileCollector.name} collects ${collectedCount} ${cardWord}`,
     },
   ];
 
   // Final Claim Option A + Truthful Challenge: challenger collects pile, claimant WINS!
-  if (state.finalClaimPending && claimWasTrue) {
+  if (matchEndsOnTruthfulFinalClaim) {
     const winSummary = `${revealSummary} · ${claimant.name} wins!`;
     return confirmWinner(
       state,
@@ -608,10 +648,10 @@ function executeCallBluff(
     );
   }
 
-  // Otherwise: collector starts a fresh opening round (including Final Claim + False Challenge!)
-  const nextVersion = state.stateVersion + 1;
+  // Otherwise: CHALLENGE WINNER starts a fresh opening round (including Final Claim + False Challenge!)
   const nextRound = state.roundId + 1;
   const ack: CommandAck = { ok: true, actionId, stateVersion: nextVersion };
+  const nextOpenerId = openerSeat?.id ?? null;
 
   const nextState: AuthoritativeMatchState = {
     ...state,
@@ -619,9 +659,9 @@ function executeCallBluff(
     phase: 'ROUND_OPEN',
     roundId: nextRound,
     seats: nextSeats,
-    activeSeatId: collector.id,
-    turnId: makeTurnId(nextRound, nextVersion, collector.id),
-    turnDeadlineMs: nowMs + state.turnDurationMs,
+    activeSeatId: nextOpenerId,
+    turnId: makeTurnId(nextRound, nextVersion, nextOpenerId),
+    turnDeadlineMs: nextOpenerId ? nowMs + state.turnDurationMs : null,
     lockedRank: null,
     latestClaim: null,
     centerPile: [],
@@ -629,10 +669,10 @@ function executeCallBluff(
     finalClaimPending: false,
     challengeReveal,
     successfulChallenges: nextSuccessfulChallenges,
-    statusMessage: `${revealSummary} · ${collector.isLocal ? 'You open the next round' : `${collector.name} opens the next round`}`,
+    statusMessage: revealSummary,
     history: appendHistory(
       state.history,
-      claimWasTrue ? 'challenge_true' : 'challenge_false',
+      isTruthful ? 'challenge_true' : 'challenge_false',
       revealSummary,
       challenger.name,
     ),
@@ -641,7 +681,22 @@ function executeCallBluff(
 
   assertCardConservation(nextState);
 
-  return { ok: true, state: nextState, ack, events: baseEvents };
+  const events: PresentationEvent[] = [
+    ...baseEvents,
+    {
+      matchId: state.matchId,
+      eventId: `${state.matchId}-round-v${nextVersion}`,
+      stateVersion: nextVersion,
+      type: 'ROUND_STARTED',
+      actorId: nextOpenerId ?? undefined,
+      challengeWinnerId: challengeWinner.id,
+      challengeLoserId: challengeLoser.id,
+      nextRoundOpenerId: nextOpenerId,
+      summary: openerSeat ? `NEW ROUND · ${openerSeat.name} opens` : 'NEW ROUND',
+    },
+  ];
+
+  return { ok: true, state: nextState, ack, events };
 }
 
 /**

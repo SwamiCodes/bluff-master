@@ -350,4 +350,142 @@ describe('apps/server — Authoritative Multiplayer Socket.IO Integration', () =
     srv.roomManager.runCleanup();
     expect(srv.roomManager.getStats().activeRooms).toBe(0);
   });
+
+  it('synchronizes truthful & bluff challenges (winner opens next round) and preserves state across reconnect during challenge resolution', async () => {
+    const srv = createBluffServer({
+      rng: createSeededRandom(404),
+      turnDurationMs: 30_000,
+      reconnectGraceMs: 2_000,
+      cleanupIntervalMs: 0,
+    });
+    servers.push(srv);
+    const port = await srv.listen(0, '127.0.0.1');
+    const url = `http://127.0.0.1:${port}`;
+
+    const c1 = await connectClient(url);
+    const c2 = await connectClient(url);
+    const c3 = await connectClient(url);
+    sockets.push(c1, c2, c3);
+
+    const created = await emitWithAck<RoomSessionAck>(c1, 'room:create', {
+      nickname: 'Alice',
+      maxPlayers: 3,
+      deckCount: 1,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const code = created.room.code;
+
+    const j2 = await emitWithAck<RoomSessionAck>(c2, 'room:join', { code, nickname: 'Bob' });
+    const j3 = await emitWithAck<RoomSessionAck>(c3, 'room:join', { code, nickname: 'Cara' });
+    expect(j2.ok && j3.ok).toBe(true);
+    if (!j2.ok || !j3.ok) return;
+
+    const clientsById = new Map([
+      [created.playerId, { sock: c1, token: created.reconnectToken }],
+      [j2.playerId, { sock: c2, token: j2.reconnectToken }],
+      [j3.playerId, { sock: c3, token: j3.reconnectToken }],
+    ]);
+
+    const latestByPlayer = new Map<string, MatchUpdateEnvelope>();
+    for (const [pid, entry] of clientsById.entries()) {
+      entry.sock.on('match:update', (env: MatchUpdateEnvelope) => {
+        latestByPlayer.set(pid, env);
+      });
+    }
+
+    const started = await emitWithAck<SimpleAck>(c1, 'room:start');
+    expect(started.ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 80));
+
+    const must = <T,>(v: T | null | undefined, label: string): T => {
+      if (v === null || v === undefined) throw new Error(`Missing ${label}`);
+      return v;
+    };
+
+    // 1. Truthful play -> challenge -> claimant wins & opens next round, challenger collects pile
+    const firstEnv = must(latestByPlayer.get(created.playerId), 'firstEnv');
+    const opener1Id = must(firstEnv.view.activeSeatId, 'opener1Id');
+    const opener1Client = must(clientsById.get(opener1Id), 'opener1Client');
+    const opener1View = must(latestByPlayer.get(opener1Id), 'opener1View').view;
+    const trueCard = must(opener1View.localHand[0], 'trueCard');
+
+    const playTrue = await emitWithAck<CommandAck>(opener1Client.sock, 'game:command', {
+      type: 'PLAY_CARDS',
+      cardIds: [trueCard.id],
+      claimedRank: trueCard.rank,
+      actionId: 'mp-true-play',
+      expectedVersion: opener1View.stateVersion,
+    });
+    expect(playTrue.ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+
+    const chal1Id = must(must(latestByPlayer.get(opener1Id), 'postPlay1').view.activeSeatId, 'chal1Id');
+    const chal1Client = must(clientsById.get(chal1Id), 'chal1Client');
+    const chal1View = must(latestByPlayer.get(chal1Id), 'chal1View').view;
+
+    const chalTrue = await emitWithAck<CommandAck>(chal1Client.sock, 'game:command', {
+      type: 'CALL_BLUFF',
+      actionId: 'mp-true-chal',
+      expectedVersion: chal1View.stateVersion,
+    });
+    expect(chalTrue.ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+
+    const postTrueWinnerView = must(latestByPlayer.get(opener1Id), 'postTrueWinner').view;
+    const postTrueLoserView = must(latestByPlayer.get(chal1Id), 'postTrueLoser').view;
+    expect(postTrueWinnerView.challengeReveal?.isTruthful).toBe(true);
+    expect(postTrueWinnerView.challengeReveal?.challengeWinnerId).toBe(opener1Id);
+    expect(postTrueWinnerView.challengeReveal?.pileCollectorId).toBe(chal1Id);
+    expect(postTrueWinnerView.challengeReveal?.nextRoundOpenerId).toBe(opener1Id);
+    expect(postTrueWinnerView.activeSeatId).toBe(opener1Id);
+    expect(postTrueWinnerView.statusMessage).toContain('YOUR TURN');
+    expect(postTrueLoserView.statusMessage).not.toContain('YOUR TURN');
+
+    // 2. Bluff play -> third player reconnects during resolution -> challenger wins & opens next round!
+    const bluffCard = must(postTrueWinnerView.localHand[0], 'bluffCard');
+    const wrongRank = bluffCard.rank === 'K' ? 'Q' : 'K';
+    const playBluff = await emitWithAck<CommandAck>(opener1Client.sock, 'game:command', {
+      type: 'PLAY_CARDS',
+      cardIds: [bluffCard.id],
+      claimedRank: wrongRank,
+      actionId: 'mp-bluff-play',
+      expectedVersion: postTrueWinnerView.stateVersion,
+    });
+    expect(playBluff.ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+
+    // Disconnect the 3rd spectator player right before challenge resolution
+    const thirdId = must(
+      [...clientsById.keys()].find((id) => id !== opener1Id && id !== chal1Id),
+      'thirdId',
+    );
+    const thirdClient = must(clientsById.get(thirdId), 'thirdClient');
+    thirdClient.sock.disconnect();
+    await new Promise((r) => setTimeout(r, 40));
+
+    const chal2View = must(latestByPlayer.get(chal1Id), 'chal2View').view;
+    const chalBluff = await emitWithAck<CommandAck>(chal1Client.sock, 'game:command', {
+      type: 'CALL_BLUFF',
+      actionId: 'mp-bluff-chal',
+      expectedVersion: chal2View.stateVersion,
+    });
+    expect(chalBluff.ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+
+    // Third player reconnects immediately after challenge resolution -> sees authoritative reveal & opener!
+    const thirdReconn = await connectClient(url);
+    sockets.push(thirdReconn);
+    const reconnAck = await emitWithAck<RoomSessionAck>(thirdReconn, 'room:reconnect', {
+      code,
+      reconnectToken: thirdClient.token,
+    });
+    expect(reconnAck.ok).toBe(true);
+    if (!reconnAck.ok) return;
+    expect(reconnAck.matchView?.challengeReveal?.isBluff).toBe(true);
+    expect(reconnAck.matchView?.challengeReveal?.challengeWinnerId).toBe(chal1Id);
+    expect(reconnAck.matchView?.challengeReveal?.pileCollectorId).toBe(opener1Id);
+    expect(reconnAck.matchView?.challengeReveal?.nextRoundOpenerId).toBe(chal1Id);
+    expect(reconnAck.matchView?.activeSeatId).toBe(chal1Id);
+  });
 });

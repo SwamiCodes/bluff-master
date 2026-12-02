@@ -265,8 +265,20 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
     );
     expect(chalTrue.ok).toBe(true);
     expect(chalTrue.state.challengeReveal?.claimWasTrue).toBe(true);
+    expect(chalTrue.state.challengeReveal?.isTruthful).toBe(true);
+    expect(chalTrue.state.challengeReveal?.isBluff).toBe(false);
+    expect(chalTrue.state.challengeReveal?.challengeWinnerId).toBe(pA.id);
+    expect(chalTrue.state.challengeReveal?.challengeLoserId).toBe(pBId);
+    expect(chalTrue.state.challengeReveal?.pileCollectorId).toBe(pBId);
     expect(chalTrue.state.challengeReveal?.collectorId).toBe(pBId);
-    expect(chalTrue.state.activeSeatId).toBe(pBId);
+    expect(chalTrue.state.challengeReveal?.nextRoundOpenerId).toBe(pA.id);
+    expect(chalTrue.state.activeSeatId).toBe(pA.id);
+    expect(chalTrue.events.map((e) => e.type)).toEqual([
+      'CHALLENGE_ACCEPTED',
+      'REVEAL_RESOLVED',
+      'PILE_TRANSFERRED',
+      'ROUND_STARTED',
+    ]);
 
     const playFalse = applyCommand(
       s0,
@@ -292,8 +304,20 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
     );
     expect(chalFalse.ok).toBe(true);
     expect(chalFalse.state.challengeReveal?.claimWasTrue).toBe(false);
+    expect(chalFalse.state.challengeReveal?.isTruthful).toBe(false);
+    expect(chalFalse.state.challengeReveal?.isBluff).toBe(true);
+    expect(chalFalse.state.challengeReveal?.challengeWinnerId).toBe(pBId);
+    expect(chalFalse.state.challengeReveal?.challengeLoserId).toBe(pA.id);
+    expect(chalFalse.state.challengeReveal?.pileCollectorId).toBe(pA.id);
     expect(chalFalse.state.challengeReveal?.collectorId).toBe(pA.id);
-    expect(chalFalse.state.activeSeatId).toBe(pA.id);
+    expect(chalFalse.state.challengeReveal?.nextRoundOpenerId).toBe(pBId);
+    expect(chalFalse.state.activeSeatId).toBe(pBId);
+    expect(chalFalse.events.map((e) => e.type)).toEqual([
+      'CHALLENGE_ACCEPTED',
+      'REVEAL_RESOLVED',
+      'PILE_TRANSFERRED',
+      'ROUND_STARTED',
+    ]);
   });
 
   it('implements all 4 Final Claim Option A outcomes and strict deadline boundaries', () => {
@@ -362,7 +386,7 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
     expect(winByTimeout.state.phase).toBe('MATCH_FINISHED');
     expect(winByTimeout.state.winnerId).toBe(active.id);
 
-    // Outcome 3: Truthful final challenge -> challenger collects pile, claimant wins
+    // Outcome 3 (R36): Truthful final challenge -> challenger collects pile, claimant wins, no new round
     const winByTrueChal = applyCommand(
       finalTrue.state,
       {
@@ -375,8 +399,18 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
     );
     expect(winByTrueChal.state.phase).toBe('MATCH_FINISHED');
     expect(winByTrueChal.state.winnerId).toBe(active.id);
+    expect(winByTrueChal.state.challengeReveal?.isTruthful).toBe(true);
+    expect(winByTrueChal.state.challengeReveal?.challengeWinnerId).toBe(active.id);
+    expect(winByTrueChal.state.challengeReveal?.pileCollectorId).toBe(responderId);
+    expect(winByTrueChal.state.challengeReveal?.nextRoundOpenerId).toBeNull();
+    expect(winByTrueChal.events.map((e) => e.type)).toEqual([
+      'CHALLENGE_ACCEPTED',
+      'REVEAL_RESOLVED',
+      'PILE_TRANSFERRED',
+      'MATCH_ENDED',
+    ]);
 
-    // Outcome 4: False final challenge -> claimant collects pile & game continues
+    // Outcome 4 (R35): False final challenge -> claimant collects pile & challenger (winner) opens next round
     const wrongRank: Rank = keptCard.rank === 'A' ? '2' : 'A';
     const finalFalse = applyCommand(
       state,
@@ -390,11 +424,12 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
       },
       2000,
     );
+    const falseResponderId = must(finalFalse.state.activeSeatId);
     const caughtFalse = applyCommand(
       finalFalse.state,
       {
         type: 'CALL_BLUFF',
-        actorId: must(finalFalse.state.activeSeatId),
+        actorId: falseResponderId,
         actionId: 'fin-chal-false',
         expectedVersion: finalFalse.state.stateVersion,
       },
@@ -402,7 +437,11 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
     );
     expect(caughtFalse.state.phase).toBe('ROUND_OPEN');
     expect(caughtFalse.state.winnerId).toBeNull();
-    expect(caughtFalse.state.activeSeatId).toBe(active.id);
+    expect(caughtFalse.state.challengeReveal?.isBluff).toBe(true);
+    expect(caughtFalse.state.challengeReveal?.challengeWinnerId).toBe(falseResponderId);
+    expect(caughtFalse.state.challengeReveal?.pileCollectorId).toBe(active.id);
+    expect(caughtFalse.state.challengeReveal?.nextRoundOpenerId).toBe(falseResponderId);
+    expect(caughtFalse.state.activeSeatId).toBe(falseResponderId);
     assertCardConservation(caughtFalse.state);
   });
 
@@ -492,5 +531,263 @@ describe('packages/game-core — Authoritative Bluff Engine', () => {
       assertCardConservation(state);
       now += 1000;
     }
+  });
+
+  it('verifies owner examples C01–C04 (R28–R31) with exact collector, opener, and latest-batch privacy', () => {
+    const buildFourPlayerScenario = (
+      p1Truthy: boolean,
+      p2Truthy: boolean,
+      p3Passes: boolean,
+    ) => {
+      const { state: base } = createMatch(
+        { matchId: 'c-ex', mode: 'online', roomCode: 'EX0001', deckCount: 1, seats: makeSeats(4) },
+        createSeededRandom(101),
+        1000,
+      );
+      const allCards = base.seats.flatMap((s) => s.hand);
+      const kings = allCards.filter((c) => c.rank === 'K');
+      const nonKings = allCards.filter((c) => c.rank !== 'K');
+      expect(kings.length).toBe(4);
+
+      const p1Play = p1Truthy ? [must(kings[0]), must(kings[1])] : [must(kings[0]), must(nonKings[0])];
+      const p2Play = p2Truthy ? [must(kings[2])] : [must(nonKings[1])];
+      const usedIds = new Set([...p1Play, ...p2Play].map((c) => c.id));
+      const remaining = allCards.filter((c) => !usedIds.has(c.id));
+
+      // Distribute remaining cards evenly across p1..p4 so all seats remain non-final
+      const hands: [typeof allCards, typeof allCards, typeof allCards, typeof allCards] = [
+        [...p1Play],
+        [...p2Play],
+        [],
+        [],
+      ];
+      remaining.forEach((card, i) => {
+        hands[i % 4]?.push(card);
+      });
+
+      let state: AuthoritativeMatchState = {
+        ...base,
+        activeSeatId: 'p1',
+        turnDeadlineMs: 31_000,
+        seats: base.seats.map((s, idx) => ({ ...s, hand: hands[idx] ?? [] })),
+      };
+      assertCardConservation(state);
+
+      // P1 claims 2 Kings
+      const r1 = applyCommand(
+        state,
+        {
+          type: 'PLAY_CARDS',
+          actorId: 'p1',
+          cardIds: p1Play.map((c) => c.id),
+          claimedRank: 'K',
+          actionId: 'c-p1',
+          expectedVersion: state.stateVersion,
+        },
+        2000,
+      );
+      expect(r1.ok).toBe(true);
+      state = r1.state;
+
+      // P2 claims 1 King
+      const r2 = applyCommand(
+        state,
+        {
+          type: 'PLAY_CARDS',
+          actorId: 'p2',
+          cardIds: p2Play.map((c) => c.id),
+          claimedRank: 'K',
+          actionId: 'c-p2',
+          expectedVersion: state.stateVersion,
+        },
+        3000,
+      );
+      expect(r2.ok).toBe(true);
+      state = r2.state;
+
+      if (p3Passes) {
+        const r3 = applyCommand(
+          state,
+          {
+            type: 'PASS',
+            actorId: 'p3',
+            actionId: 'c-p3-pass',
+            expectedVersion: state.stateVersion,
+          },
+          4000,
+        );
+        expect(r3.ok).toBe(true);
+        state = r3.state;
+      }
+
+      const challengerId = p3Passes ? 'p4' : 'p3';
+      const beforeHands = new Map(state.seats.map((s) => [s.id, s.hand.length]));
+      const rChal = applyCommand(
+        state,
+        {
+          type: 'CALL_BLUFF',
+          actorId: challengerId,
+          actionId: 'c-chal',
+          expectedVersion: state.stateVersion,
+        },
+        5000,
+      );
+      expect(rChal.ok).toBe(true);
+      assertCardConservation(rChal.state);
+      return { res: rChal, p2Play, beforeHands };
+    };
+
+    // C01 (R28): P1=TRUE, P2=TRUE, P3 calls Bluff -> P2 wins & opens; P3 collects 3 cards
+    const c01 = buildFourPlayerScenario(true, true, false);
+    expect(c01.res.state.challengeReveal?.isTruthful).toBe(true);
+    expect(c01.res.state.challengeReveal?.challengeWinnerId).toBe('p2');
+    expect(c01.res.state.challengeReveal?.pileCollectorId).toBe('p3');
+    expect(c01.res.state.challengeReveal?.pileCountCollected).toBe(3);
+    expect(c01.res.state.challengeReveal?.revealedCards.map((c) => c.id)).toEqual(c01.p2Play.map((c) => c.id));
+    expect(c01.res.state.activeSeatId).toBe('p2');
+    expect(c01.res.state.seats.find((s) => s.id === 'p3')?.hand.length).toBe(
+      (c01.beforeHands.get('p3') ?? 0) + 3,
+    );
+
+    // C02 (R29): P1=TRUE, P2=FALSE, P3 calls Bluff -> P3 wins & opens; P2 collects 3 cards
+    const c02 = buildFourPlayerScenario(true, false, false);
+    expect(c02.res.state.challengeReveal?.isBluff).toBe(true);
+    expect(c02.res.state.challengeReveal?.challengeWinnerId).toBe('p3');
+    expect(c02.res.state.challengeReveal?.pileCollectorId).toBe('p2');
+    expect(c02.res.state.challengeReveal?.pileCountCollected).toBe(3);
+    expect(c02.res.state.activeSeatId).toBe('p3');
+
+    // C03 (R30): P1=TRUE, P2=FALSE, P3 passes, P4 calls Bluff -> P4 wins & opens; P2 collects 3 cards
+    const c03 = buildFourPlayerScenario(true, false, true);
+    expect(c03.res.state.challengeReveal?.isBluff).toBe(true);
+    expect(c03.res.state.challengeReveal?.challengeWinnerId).toBe('p4');
+    expect(c03.res.state.challengeReveal?.pileCollectorId).toBe('p2');
+    expect(c03.res.state.challengeReveal?.pileCountCollected).toBe(3);
+    expect(c03.res.state.activeSeatId).toBe('p4');
+
+    // C04 (R31): P1=FALSE (earlier!), P2=TRUE (latest!), P3 passes, P4 calls Bluff -> P2 wins & opens; P4 collects 3 cards; ONLY P2's card revealed!
+    const c04 = buildFourPlayerScenario(false, true, true);
+    expect(c04.res.state.challengeReveal?.isTruthful).toBe(true);
+    expect(c04.res.state.challengeReveal?.challengeWinnerId).toBe('p2');
+    expect(c04.res.state.challengeReveal?.pileCollectorId).toBe('p4');
+    expect(c04.res.state.challengeReveal?.pileCountCollected).toBe(3);
+    expect(c04.res.state.challengeReveal?.revealedCards).toHaveLength(1);
+    expect(c04.res.state.challengeReveal?.revealedCards[0]?.id).toBe(c04.p2Play[0]?.id);
+    expect(c04.res.state.activeSeatId).toBe('p2');
+  });
+
+  it('verifies all 336 ordinary challenge role/outcome combinations across 2–8 players (R32–R34)', () => {
+    let totalVerified = 0;
+
+    for (let n = 2; n <= 8; n += 1) {
+      const deckCount: 1 | 2 = n <= 4 ? 1 : 2;
+      const { state: base } = createMatch(
+        { matchId: `m-${n}p`, mode: 'online', roomCode: `N0000${n}`, deckCount, seats: makeSeats(n) },
+        createSeededRandom(300 + n),
+        1000,
+      );
+
+      for (let cIdx = 0; cIdx < n; cIdx += 1) {
+        const claimantId = `p${cIdx + 1}`;
+        for (let hIdx = 0; hIdx < n; hIdx += 1) {
+          if (hIdx === cIdx) continue;
+          const challengerId = `p${hIdx + 1}`;
+
+          for (const isTruthful of [true, false]) {
+            let state: AuthoritativeMatchState = {
+              ...base,
+              activeSeatId: claimantId,
+              turnDeadlineMs: 31_000,
+            };
+            const claimantSeat = must(state.seats.find((s) => s.id === claimantId));
+            const playedCard = must(claimantSeat.hand[0]);
+            const claimedRank: Rank = isTruthful
+              ? playedCard.rank
+              : playedCard.rank === 'K'
+                ? 'Q'
+                : 'K';
+
+            // Claimant opens round
+            const playRes = applyCommand(
+              state,
+              {
+                type: 'PLAY_CARDS',
+                actorId: claimantId,
+                cardIds: [playedCard.id],
+                claimedRank,
+                actionId: `p-${n}-${cIdx}-${hIdx}-${isTruthful ? 't' : 'f'}`,
+                expectedVersion: state.stateVersion,
+              },
+              2000,
+            );
+            expect(playRes.ok).toBe(true);
+            state = playRes.state;
+
+            // Every intervening seat clockwise passes until eligibility reaches challengerId (including wrap-around!)
+            let stepTime = 3000;
+            while (state.activeSeatId !== challengerId) {
+              const passerId = must(state.activeSeatId);
+              const passRes = applyCommand(
+                state,
+                {
+                  type: 'PASS',
+                  actorId: passerId,
+                  actionId: `pass-${passerId}-${stepTime}`,
+                  expectedVersion: state.stateVersion,
+                },
+                stepTime,
+              );
+              expect(passRes.ok).toBe(true);
+              state = passRes.state;
+              stepTime += 100;
+            }
+
+            // Challenger calls Bluff
+            const chalRes = applyCommand(
+              state,
+              {
+                type: 'CALL_BLUFF',
+                actorId: challengerId,
+                actionId: `chal-${n}-${cIdx}-${hIdx}-${isTruthful ? 't' : 'f'}`,
+                expectedVersion: state.stateVersion,
+              },
+              stepTime + 100,
+            );
+            expect(chalRes.ok).toBe(true);
+            assertCardConservation(chalRes.state);
+
+            const expectedWinner = isTruthful ? claimantId : challengerId;
+            const expectedLoser = isTruthful ? challengerId : claimantId;
+            const rev = must(chalRes.state.challengeReveal);
+
+            expect(rev.isTruthful).toBe(isTruthful);
+            expect(rev.isBluff).toBe(!isTruthful);
+            expect(rev.challengeWinnerId).toBe(expectedWinner);
+            expect(rev.challengeLoserId).toBe(expectedLoser);
+            expect(rev.pileCollectorId).toBe(expectedLoser);
+            expect(rev.nextRoundOpenerId).toBe(expectedWinner);
+            expect(chalRes.state.phase).toBe('ROUND_OPEN');
+            expect(chalRes.state.activeSeatId).toBe(expectedWinner);
+            expect(chalRes.state.centerPile).toHaveLength(0);
+            expect(chalRes.state.lockedRank).toBeNull();
+            expect(chalRes.state.latestClaim).toBeNull();
+            expect(chalRes.state.passedSinceLastPlay).toHaveLength(0);
+
+            // Verify personalized view & privacy (R34) for opener vs loser
+            const openerView = projectSanitizedView(chalRes.state, expectedWinner, stepTime + 200);
+            expect(openerView.statusMessage).toContain('YOUR TURN');
+            expect(openerView.legalActions.canChooseOpeningRank).toBe(true);
+            const loserView = projectSanitizedView(chalRes.state, expectedLoser, stepTime + 200);
+            expect(loserView.statusMessage).not.toContain('YOUR TURN');
+            expect(loserView.legalActions.canPlay).toBe(false);
+
+            totalVerified += 1;
+          }
+        }
+      }
+    }
+
+    // 4 + 12 + 24 + 40 + 60 + 84 + 112 = 336 exact combinations!
+    expect(totalVerified).toBe(336);
   });
 });

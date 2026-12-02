@@ -1,6 +1,6 @@
 # Free Arena — Bluff Game Rules
 
-> Document: GAME-RULES.md | Version: 1.1 | Status: Approved gameplay decisions; supporting operational details pending
+> Document: GAME-RULES.md | Version: 1.2 | Status: Approved gameplay decisions (synced with New_Game_rules.md v1.2)
 > Companion documents: PROJECT.md v1.2 and TECH-STACK.md v1.1
 
 ## 1. Purpose and precedence
@@ -19,9 +19,9 @@ Rules marked **Approved** reflect explicit user decisions. Rules marked **Propos
 | Claim rank | Fixed throughout a round; actual cards may differ |
 | Challenge | Only the current next eligible player may challenge the latest claim |
 | Pass | Transfers eligibility to the next player; latest claim remains challengeable |
-| True claim | Challenger collects the entire center pile |
-| False claim | Claimant collects the entire center pile |
-| New round after challenge | Pile collector starts and chooses the next rank |
+| True claim | Claimant wins the challenge; challenger collects the entire center pile |
+| False claim | Challenger wins the challenge; claimant collects the entire center pile |
+| New round after challenge | Challenge winner starts and chooses the next rank, unless the match has ended |
 | Default turn time | 30 seconds |
 | Timeout | Auto-pass when legal |
 | Privacy | Reveal only the challenged batch, never the whole pile or private hands |
@@ -46,7 +46,7 @@ LOBBY / CPU SETUP
   -> TURN_ACTIVE (play / pass / challenge)
       -> PLAY: replace latest claim, reset pass streak, advance turn
       -> PASS: preserve latest claim, advance eligibility
-      -> CHALLENGE: reveal latest batch, resolve, collect pile
+      -> CHALLENGE: reveal latest batch, loser collects pile, winner opens if match continues
       -> ALL_PASS: approved discard and latest claimant opens
       -> FINAL_CLAIM_PENDING: next eligible player only: challenge/pass
   -> ROUND_OPEN or MATCH_FINISHED
@@ -91,12 +91,12 @@ Upon accepted challenge:
 1. Freeze ordinary turn actions and timer.
 2. Reveal exactly the latest played batch to all participants.
 3. Compare every actual rank with the declared rank. Suits do not matter.
-4. If all match, the claim was true; challenger takes the entire pile.
-5. If any differs, the claim was false; claimant takes the entire pile.
+4. If all match, the claim was true; the claimant wins the challenge and the challenger takes the entire pile.
+5. If any differs, the claim was false; the challenger wins the challenge and the claimant takes the entire pile.
 6. Move all pile IDs to the collector's hand, clear pile and latest claim, clear round rank and pass streak.
-7. Unless the match has ended, the collector opens the new round and chooses a new rank.
+7. Unless the match has ended, the challenge winner opens the new round and chooses a new rank. Normal clockwise rotation resumes from that opener. The pile collector is the challenge loser, not the new round opener.
 
-Example: pile contains 14 cards, including two claimed Kings. If the latest two are Kings, challenger collects 14. If they are one King and one Queen, claimant collects 14. Do not expose the other 12 faces. Only the collector sees their resulting private hand. Publish the result, collector and pile count, not the hidden cards.
+Example: pile contains 14 cards, including two claimed Kings. If the latest two are Kings, claimant wins and opens the next round while challenger collects 14. If they are one King and one Queen, challenger wins and opens the next round while claimant collects 14. Do not expose the other 12 faces. Only the collector sees their resulting private hand. Publish the result, winner, collector, pile count, and next opener, not the hidden cards.
 
 ## 9. Turn timer and input handling
 
@@ -110,7 +110,7 @@ Example: pile contains 14 cards, including two claimed Kings. If the latest two 
 
 **Approved baseline:** zero cards is provisional until the final claim's challenge opportunity resolves.
 
-**Approved exact policy:** When a player plays their final card(s), pause normal playing. Only the next eligible player clockwise may `Call Bluff` or `Pass`. No other player receives a final-claim response turn. The responder has the normal 30-second deadline; timeout counts as Pass. New card plays are unavailable. A Pass immediately confirms the provisional winner. A true challenge confirms the winner after the challenger collects the entire pile. A false challenge returns the pile to the provisional winner, cancels provisional victory, and that collector starts a new round.
+**Approved exact policy:** When a player plays their final card(s), pause normal playing. Only the next eligible player clockwise may `Call Bluff` or `Pass`. No other player receives a final-claim response turn. The responder has the normal 30-second deadline; timeout counts as Pass. New card plays are unavailable. A Pass immediately confirms the provisional winner. A true challenge confirms the winner after the challenger collects the entire pile. A false challenge returns the pile to the provisional winner, cancels provisional victory, and the challenger (challenge winner) starts a new round.
 
 If the responder is removed before resolving the final claim, the replacement-response policy remains pending; do not treat removal itself as Pass or automatically award a win. The approved minimum-participant termination rule takes precedence if fewer than two players remain. The UI must clearly say `Final claim — Call Bluff or Pass`. Only one response window is permitted in normal connected play.
 
@@ -169,14 +169,14 @@ Use contextual controls; disabled actions must not be accepted by engine. Local 
 | R01 | Opening play claims Q with two Kings | Legal bluff, active rank Q |
 | R02 | Active K round, attempt claim Q | Reject without mutation |
 | R03 | Active K round, play two Queens as Kings | Accept, faces hidden |
-| R04 | True claim challenged, pile 14 | Challenger takes all 14 and opens |
-| R05 | Mixed-rank claim challenged, pile 14 | Claimant takes all 14 and opens |
+| R04 | True claim challenged, pile 14 | Challenger takes all 14; claimant opens |
+| R05 | Mixed-rank claim challenged, pile 14 | Claimant takes all 14; challenger opens |
 | R06 | P2 passes after P1 play | P3 can challenge P1; P4 cannot interrupt |
 | R07 | P3 plays after P2 pass | Previous claim replaced; streak resets |
 | R08 | Everyone else passes | Retire pile, latest claimant opens |
 | R09 | Opening timeout | One truthful forced play |
 | R10 | Active turn timeout | Auto-pass when legal |
-| R11 | Last card challenged false | No win; claimant collects and opens |
+| R11 | Last card challenged false | No win; claimant collects; challenger opens |
 | R12 | Last card challenged true | Challenger collects; provisional winner wins |
 | R13 | Next eligible final responder passes | Confirm winner; no intervening play |
 | R14 | Uneven deal and two identical card faces | Unique IDs, correct total, fair deal |
@@ -193,10 +193,20 @@ Use contextual controls; disabled actions must not be accepted by engine. Local 
 | R25 | Final responder times out | Auto-pass; confirm winner |
 | R26 | Player leaves or reconnect grace expires | Remove seat; retire remaining hand face-down |
 | R27 | Host selects deck count before match | Default 1 for 2–4, 2 for 5–8; allow override |
+| R28 | Owner example C01 (4P) | P3 collects 3; P2 opens |
+| R29 | Owner example C02 (4P) | P2 collects 3; P3 opens |
+| R30 | Owner example C03 (4P) | P2 collects 3; P4 opens |
+| R31 | Owner example C04 (4P) | P4 collects 3; P2 opens; earlier false claim stays hidden |
+| R32 | All 336 ordinary challenge pairs across 2–8P | Loser collects pile; winner opens across all lobby sizes |
+| R33 | Challenge across clockwise wrap-around | Same role-based rule; rotation resumes from winner |
+| R34 | Challenge resolution UI & public view | Accurate `TRUE CLAIM!` / `BLUFF CAUGHT!`, collector, count, opener; latest batch only |
+| R35 | False final claim challenged | Claimant collects pile; challenger opens fresh round |
+| R36 | Truthful final claim challenged | Challenger collects pile; claimant wins match; no new round |
 
 ## 16. Approval checklist
 
 All core and supporting gameplay decisions are approved:
+- Revised challenge resolution (`New_Game_rules.md` v1.2): only the latest accepted batch is evaluated; the challenge loser collects the entire center pile and the challenge winner opens the next round if the match continues. A false final claim cancels provisional victory and the challenger opens; a truthful final claim confirmed by challenge ends the match.
 - All-pass discard face-down and latest claimant opens; truthful single-card opening timeout (randomly selected from opening player's hand via injected RNG); configurable deck defaults (1 for 2–4, 2 for 5–8, host override); maximum 4/8 cards per play; next-player-only final response (Option A); departing hand retired face-down; insufficient-player (< 2 eligible) neutral termination without victory.
 - Random first seat at match start; clockwise one-at-a-time dealing starting from the first seat until deck exhaustion (hand sizes differ by at most 1).
 - Latest claimant permanent removal retires the pending center pile face-down and starts a fresh round with the next eligible seat clockwise.

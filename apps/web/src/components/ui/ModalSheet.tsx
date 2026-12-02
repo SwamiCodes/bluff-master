@@ -83,7 +83,7 @@ export function ModalSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/72 p-3 backdrop-blur-md"
       style={{
         paddingTop: 'max(12px, var(--safe-top))',
         paddingRight: 'max(12px, var(--safe-right))',
@@ -104,13 +104,17 @@ export function ModalSheet({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={[
-          'arena-overlay flex max-h-full w-full flex-col rounded-[var(--radius-dialog)]',
-          'border border-border-control/70 bg-surface-raised text-text-primary shadow-[var(--shadow-dialog)]',
+          'arena-overlay animate-modal-enter relative flex max-h-full w-full flex-col overflow-hidden rounded-[var(--radius-dialog)]',
+          'border border-gold/40 bg-gradient-to-b from-[#172A22] to-[#0E1A15] text-text-primary shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(229,197,139,0.22)]',
           'focus:outline-none',
           maxWidthClass,
         ].join(' ')}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-gold-highlight/70 to-transparent"
+        />
+        <div className="flex items-start justify-between gap-3 border-b border-gold/20 px-4 py-3.5">
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold leading-snug text-text-primary">
               {title}

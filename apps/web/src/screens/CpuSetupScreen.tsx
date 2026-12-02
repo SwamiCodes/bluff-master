@@ -40,7 +40,7 @@ export function CpuSetupScreen() {
     <PortraitShell maxWidthClass="max-w-lg">
       <div data-testid="cpu-setup-screen" className="flex flex-col gap-5">
         <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <GameButton
               variant="icon"
               aria-label="Back to Home"
@@ -50,15 +50,26 @@ export function CpuSetupScreen() {
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </GameButton>
-            <h1 className="text-xl font-semibold text-text-primary">Practice Match</h1>
+            <div>
+              <div className="text-[10px] font-bold tracking-[0.2em] text-gold/85 uppercase">
+                Offline Practice
+              </div>
+              <h1 className="text-xl font-bold tracking-tight text-text-primary">
+                Practice Match
+              </h1>
+            </div>
           </div>
-          <StatusPill tone="mock">Mock CPU Prototype</StatusPill>
+          <StatusPill tone="success">Offline Ready</StatusPill>
         </header>
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-4 rounded-[var(--radius-dialog)] border border-border-subtle bg-surface/75 p-5 shadow-[var(--shadow-dialog)]"
+          className="relative flex flex-col gap-4 overflow-hidden rounded-[var(--radius-dialog)] border border-gold/35 bg-[#12201A]/85 p-5 shadow-[0_18px_44px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(229,197,139,0.2)] backdrop-blur-md"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-gold-highlight/70 to-transparent"
+          />
           <TextField
             label="Your nickname"
             value={cpuConfig.nickname}
@@ -115,8 +126,8 @@ export function CpuSetupScreen() {
             ]}
           />
 
-          <div className="rounded-[var(--radius-control)] border border-border-subtle bg-arena-bg/60 px-3 py-2 text-xs text-text-secondary">
-            30 seconds per turn · Fixed-rank Bluff · Simulated mock gameplay (M3 prototype)
+          <div className="rounded-[var(--radius-control)] border border-gold/25 bg-arena-bg/65 px-3 py-2 text-xs text-text-secondary">
+            30 seconds per turn · Fixed-rank Bluff · Authoritative offline CPU engine
           </div>
 
           <GameButton

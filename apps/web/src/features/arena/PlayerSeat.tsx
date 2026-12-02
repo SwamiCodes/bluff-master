@@ -59,12 +59,12 @@ export function PlayerSeat({
         'transition-[border-color,box-shadow,background-color] duration-200',
         compact ? 'px-1.5 py-1' : 'px-2.5 py-1.5',
         highlightRole === 'challenger'
-          ? 'border-warning bg-surface-raised shadow-[0_0_0_2px_var(--warning)]'
+          ? 'border-warning bg-[#1E3126]/95 shadow-[0_0_18px_rgba(229,197,139,0.45),0_0_0_2px_var(--warning)]'
           : highlightRole === 'claimant'
-            ? 'border-challenge bg-surface-raised shadow-[0_0_0_2px_var(--challenge)]'
+            ? 'border-danger-text bg-[#2A1B19]/95 shadow-[0_0_18px_rgba(163,71,60,0.5),0_0_0_2px_var(--challenge)]'
             : seat.isActiveTurn
-              ? 'border-gold bg-surface-raised shadow-[var(--shadow-selection)]'
-              : 'border-border-subtle/90 bg-surface/92 shadow-[var(--shadow-control)]',
+              ? 'border-[#F2D9A2] bg-gradient-to-b from-[#1E3429]/95 to-[#12221B]/95 shadow-[0_0_20px_rgba(229,197,139,0.4),0_0_0_1.5px_rgba(242,217,162,0.75)]'
+              : 'border-gold/25 bg-[#12201A]/90 shadow-[0_6px_16px_rgba(0,0,0,0.4)]',
         isRemoved ? 'opacity-45' : '',
       ].join(' ')}
     >

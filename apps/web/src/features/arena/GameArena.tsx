@@ -24,7 +24,7 @@ import {
 import { useReducedMotionPreference } from '../../platform/useReducedMotion';
 import { FanHand } from '../cards';
 import { ClaimDialog } from '../claims/ClaimDialog';
-import { MotionLayer, type TransientEffect } from '../presentation';
+import { audioService, MotionLayer, type TransientEffect } from '../presentation';
 import { ActionTray } from './ActionTray';
 import { CenterPile } from './CenterPile';
 import { solveArenaLayout } from './layoutSolver';
@@ -150,6 +150,20 @@ export function GameArena({
   const isTerminal =
     view.phase === 'MATCH_FINISHED' || view.phase === 'MATCH_TERMINATED_INSUFFICIENT_PLAYERS';
 
+  // Play a crisp subtle chime when the turn arrives on the local player
+  const prevLocalTurnKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const turnKey = `${view.matchId}-${view.stateVersion}-${view.activeSeatId ?? ''}`;
+    if (isLocalTurn && !isTerminal && !interactionDisabled && prevLocalTurnKeyRef.current !== turnKey) {
+      if (prevLocalTurnKeyRef.current !== null) {
+        audioService.play('select', `your-turn-${turnKey}`);
+      }
+      prevLocalTurnKeyRef.current = turnKey;
+    } else if (!isLocalTurn) {
+      prevLocalTurnKeyRef.current = turnKey;
+    }
+  }, [isLocalTurn, isTerminal, interactionDisabled, view.matchId, view.stateVersion, view.activeSeatId]);
+
   const handlePlayTrigger = () => {
     if (selectedCardIds.length === 0 || pending) return;
     if (view.legalActions.canChooseOpeningRank && view.legalActions.lockedRank === null) {
@@ -241,14 +255,22 @@ export function GameArena({
             >
               <div className="flex min-w-0 items-center gap-1.5">
                 {view.roomCode ? (
-                  <span className="rounded-full border border-border-subtle bg-surface/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-text-primary">
+                  <span className="rounded-full border border-gold/40 bg-[#12201A]/90 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.16em] text-gold-highlight shadow-sm">
                     {view.roomCode}
                   </span>
                 ) : (
-                  <span className="rounded-full border border-border-subtle bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
+                  <span className="rounded-full border border-gold/35 bg-[#12201A]/90 px-2.5 py-0.5 text-[11px] font-semibold text-gold-highlight">
                     vs CPU
                   </span>
                 )}
+                {isLocalTurn && !isTerminal && !interactionDisabled ? (
+                  <span
+                    data-testid="your-turn-pill"
+                    className="rounded-full border border-[#FFF1CC]/65 bg-gradient-to-r from-[#F0D69E] to-[#C69C58] px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.12em] text-[#141F17] uppercase shadow-[0_0_14px_rgba(229,197,139,0.42)]"
+                  >
+                    Your Turn
+                  </span>
+                ) : null}
                 {view.isMock ? (
                   <span className="hidden rounded-full border border-gold/60 bg-trim-dark/80 px-2 py-0.5 text-[10px] font-semibold text-gold-highlight sm:inline-block">
                     MOCK
@@ -334,9 +356,8 @@ export function GameArena({
               className="relative z-20 flex min-h-0 w-full flex-1 items-center justify-center"
             >
               <div
-                className={`relative mt-4 flex max-w-[82%] flex-col items-center justify-center ${
-                  view.challengeReveal ? 'z-30' : 'z-20'
-                }`}
+                className={`relative mt-4 flex max-w-[82%] flex-col items-center justify-center ${view.challengeReveal ? 'z-30' : 'z-20'
+                  }`}
               >
                 <CenterPile
                   pileCount={view.pileCount}
@@ -344,6 +365,7 @@ export function GameArena({
                   latestClaim={view.latestClaim}
                   challengeReveal={view.challengeReveal}
                   statusMessage={view.statusMessage}
+                  localPlayerId={view.localPlayerId}
                   compact={layout.tier === 'extreme' || layout.tier === 'compact'}
                 />
               </div>

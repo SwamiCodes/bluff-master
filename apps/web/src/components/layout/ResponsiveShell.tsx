@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { SUIT_PATHS } from '../../features/cards';
 import { useMeasuredBounds, type MeasuredBounds } from '../../platform/viewport';
 
 export interface ArenaShellProps {
@@ -6,6 +7,57 @@ export interface ArenaShellProps {
   bottomBar?: ReactNode;
   children: ReactNode | ((bounds: MeasuredBounds) => ReactNode);
   className?: string;
+}
+
+/**
+ * Shared Cinematic Emerald Luxury room backdrop used across Home, Setup, Lobby,
+ * and behind the oval table inside the live Gameplay Arena.
+ */
+function LuxuryBackdrop({ patternId }: { patternId: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(ellipse 64% 58% at 58% 12%, rgba(38, 122, 82, 0.54) 0%, rgba(22, 75, 53, 0.24) 44%, rgba(11, 20, 18, 0) 78%), radial-gradient(ellipse 46% 38% at 20% 80%, rgba(214, 183, 123, 0.09) 0%, rgba(11, 20, 18, 0) 70%), radial-gradient(ellipse 40% 34% at 78% 55%, rgba(229, 197, 139, 0.07) 0%, rgba(11, 20, 18, 0) 72%)',
+      }}
+    >
+      <svg className="absolute inset-0 h-full w-full opacity-[0.045]">
+        <defs>
+          <pattern id={patternId} width="12" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 12L12 0M-3 3L3 -3M9 15L15 9" stroke="#E5C58B" strokeWidth="0.6" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+
+      <svg
+        viewBox="0 0 24 24"
+        className="absolute -left-5 top-16 h-32 w-32 text-gold opacity-[0.04]"
+      >
+        <path d={SUIT_PATHS.spades} fill="currentColor" />
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        className="absolute -right-5 top-16 h-32 w-32 text-gold opacity-[0.04]"
+      >
+        <path d={SUIT_PATHS.hearts} fill="currentColor" />
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        className="absolute bottom-4 left-4 h-24 w-24 text-gold opacity-[0.035]"
+      >
+        <path d={SUIT_PATHS.diamonds} fill="currentColor" />
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        className="absolute bottom-4 right-4 h-24 w-24 text-gold opacity-[0.035]"
+      >
+        <path d={SUIT_PATHS.clubs} fill="currentColor" />
+      </svg>
+    </div>
+  );
 }
 
 /**
@@ -25,23 +77,28 @@ export function ArenaShell({ topBar, bottomBar, children, className = '' }: Aren
   }, []);
 
   return (
-    <div ref={containerRef} className={`arena-shell ${className}`} data-testid="arena-shell">
+    <div
+      ref={containerRef}
+      className={`arena-shell relative ${className}`}
+      data-testid="arena-shell"
+    >
+      <LuxuryBackdrop patternId="arena-felt-weave" />
       {topBar ? (
-        <header className="flex min-h-[44px] items-center justify-between gap-2 px-2 py-1">
+        <header className="relative z-10 flex min-h-[44px] items-center justify-between gap-2 px-2 py-1">
           {topBar}
         </header>
       ) : (
-        <div aria-hidden="true" />
+        <div aria-hidden="true" className="relative z-10" />
       )}
-      <main className="relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden px-1">
+      <main className="relative z-10 flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden px-1">
         {typeof children === 'function' ? children(bounds) : children}
       </main>
       {bottomBar ? (
-        <footer className="flex min-w-0 items-end justify-between gap-2 px-2 pb-1">
+        <footer className="relative z-10 flex min-w-0 items-end justify-between gap-2 px-2 pb-1">
           {bottomBar}
         </footer>
       ) : (
-        <div aria-hidden="true" />
+        <div aria-hidden="true" className="relative z-10" />
       )}
     </div>
   );
@@ -64,7 +121,7 @@ export function PortraitShell({
 }: PortraitShellProps) {
   return (
     <div
-      className={`min-h-dvh w-full bg-arena-bg text-text-primary ${className}`}
+      className={`relative min-h-dvh w-full overflow-x-hidden bg-arena-bg text-text-primary ${className}`}
       style={{
         paddingTop: 'max(16px, var(--safe-top))',
         paddingRight: 'max(16px, var(--safe-right))',
@@ -72,7 +129,8 @@ export function PortraitShell({
         paddingLeft: 'max(16px, var(--safe-left))',
       }}
     >
-      <div className={`mx-auto w-full ${maxWidthClass}`}>{children}</div>
+      <LuxuryBackdrop patternId="shell-felt-weave" />
+      <div className={`relative z-10 mx-auto w-full ${maxWidthClass}`}>{children}</div>
     </div>
   );
 }

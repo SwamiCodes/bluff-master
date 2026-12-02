@@ -46,10 +46,10 @@ export function TurnTimer({
   return (
     <div
       className={[
-        'inline-flex flex-col gap-1 rounded-[var(--radius-control)] border px-2.5 py-1.5',
+        'inline-flex flex-col gap-1 rounded-[var(--radius-control)] border px-2.5 py-1.5 backdrop-blur-sm',
         isUrgent
-          ? 'border-warning bg-challenge/30 text-warning'
-          : 'border-border-subtle bg-surface/90 text-text-primary',
+          ? 'border-danger-text/75 bg-[#5E231D]/85 text-warning shadow-[0_0_16px_rgba(163,71,60,0.45)]'
+          : 'border-gold/30 bg-[#12201A]/90 text-text-primary shadow-sm',
         className,
       ].join(' ')}
       aria-label={`${label}: ${seconds} seconds remaining${isUrgent ? ', urgent' : ''}`}
@@ -64,7 +64,7 @@ export function TurnTimer({
           {!compact ? <span>{isUrgent ? 'Hurry' : label}</span> : null}
         </span>
         <span
-          className={`tabular-nums text-sm font-semibold ${
+          className={`font-mono tabular-nums text-sm font-bold ${
             isUrgent ? 'text-warning' : 'text-text-primary'
           }`}
         >
@@ -72,12 +72,14 @@ export function TurnTimer({
         </span>
       </div>
       <div
-        className="h-1.5 w-full min-w-[72px] overflow-hidden rounded-full bg-arena-bg/80"
+        className="h-1.5 w-full min-w-[72px] overflow-hidden rounded-full bg-arena-bg/85"
         aria-hidden="true"
       >
         <div
           className={`h-full rounded-full transition-[width] duration-200 ${
-            isUrgent ? 'bg-warning' : 'bg-gold'
+            isUrgent
+              ? 'bg-gradient-to-r from-[#D96B5C] to-[#F2C38B]'
+              : 'bg-gradient-to-r from-[#C29752] to-[#F0D69E]'
           }`}
           style={{ width: `${progressPct}%` }}
         />

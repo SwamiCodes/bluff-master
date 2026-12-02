@@ -67,7 +67,7 @@ export function JoinRoomScreen() {
     <PortraitShell maxWidthClass="max-w-lg">
       <div data-testid="join-room-screen" className="flex flex-col gap-5">
         <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <GameButton
               variant="icon"
               aria-label="Back to Multiplayer"
@@ -77,14 +77,26 @@ export function JoinRoomScreen() {
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </GameButton>
-            <h1 className="text-xl font-semibold text-text-primary">Join Room</h1>
+            <div>
+              <div className="text-[10px] font-bold tracking-[0.2em] text-gold/85 uppercase">
+                Enter Private Table
+              </div>
+              <h1 className="text-xl font-bold tracking-tight text-text-primary">Join Room</h1>
+            </div>
           </div>
+          <span className="rounded-full border border-gold/45 bg-[#12201A]/85 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-gold-highlight uppercase">
+            Code / Link
+          </span>
         </header>
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-4 rounded-[var(--radius-dialog)] border border-border-subtle bg-surface/75 p-5 shadow-[var(--shadow-dialog)]"
+          className="relative flex flex-col gap-4 overflow-hidden rounded-[var(--radius-dialog)] border border-gold/35 bg-[#12201A]/85 p-5 shadow-[0_18px_44px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(229,197,139,0.2)] backdrop-blur-md"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-gold-highlight/70 to-transparent"
+          />
           <TextField
             label="Room code"
             value={code}
@@ -100,6 +112,7 @@ export function JoinRoomScreen() {
             monospace
             maxLength={6}
             autoComplete="off"
+            className="text-center text-lg tracking-[0.26em]"
             helperText={
               prefilled
                 ? 'Room code prefilled from invitation link.'

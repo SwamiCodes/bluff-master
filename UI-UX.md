@@ -128,7 +128,7 @@ Use a horizontal emerald oval. Local hand anchored bottom-center. Local identity
 
 **Layout:** center pile travels to named collector; clear message e.g. `Alex collects 14 cards`. Receiver hand count and local rack reconcile. Distinguish collecting from discarding.
 
-**Behavior:** after challenge, pile collector opens a fresh round and chooses new rank. For ordinary all-pass, animate pile retiring face-down and show `Round cleared · [Latest claimant] starts`. Do not reveal discarded cards or transfer them to a hand. New rank resets only on accepted round transition. No animation-driven mutations. Use grouping for large piles; actual count remains exact.
+**Behavior:** after challenge, the challenge loser collects the entire center pile and the challenge winner opens a fresh round and chooses a new rank (unless the match ended on a truthful final claim). Display `TRUE CLAIM!` or `BLUFF CAUGHT!`, personalized outcome (`CHALLENGE WON` / `BLUFF CAUGHT!` / `CHALLENGE FAILED` / `YOU WERE CAUGHT!` or neutral summary for other players), actual collected count, and `YOUR TURN` / `<Name>'s TURN`. For ordinary all-pass, animate pile retiring face-down and show `Round cleared · [Latest claimant] starts`. Do not reveal discarded cards or transfer them to a hand. New rank resets only on accepted round transition. No animation-driven mutations. Use grouping for large piles; actual count remains exact.
 
 ### 14 — Game History
 

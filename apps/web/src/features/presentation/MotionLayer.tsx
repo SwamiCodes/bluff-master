@@ -118,6 +118,38 @@ export function MotionLayer({ effects, reducedMotion }: MotionLayerProps) {
                 />
               );
 
+            case 'bluff_called':
+              return (
+                <motion.div
+                  key={effect.id}
+                  data-testid="motion-bluff-called"
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.92 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: MOTION_EASING.easeOut }}
+                  style={{ left: `${effect.center.x}px`, top: `${effect.center.y}px` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-danger-text/80 bg-gradient-to-r from-[#782E26]/95 to-[#9E3E34]/95 px-4 py-1 text-xs font-extrabold tracking-[0.16em] text-[#FFF4F0] uppercase shadow-[0_0_24px_rgba(163,71,60,0.55)]"
+                >
+                  BLUFF CALLED!
+                </motion.div>
+              );
+
+            case 'new_round':
+              return (
+                <motion.div
+                  key={effect.id}
+                  data-testid="motion-new-round"
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: MOTION_EASING.easeOut }}
+                  style={{ left: `${effect.center.x}px`, top: `${effect.center.y}px` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-highlight/80 bg-gradient-to-r from-[#162C22]/95 via-[#1F3D2F]/95 to-[#162C22]/95 px-4 py-1 text-[11px] font-extrabold tracking-[0.14em] text-gold-highlight uppercase shadow-[0_0_22px_rgba(229,197,139,0.35)]"
+                >
+                  NEW ROUND · {effect.isLocalOpener ? 'YOUR TURN' : `${effect.openerName}'s TURN`}
+                </motion.div>
+              );
+
             case 'victory_burst':
               return reducedMotion ? null : (
                 <VictoryBurstVisual
@@ -159,11 +191,21 @@ function CountdownVisual({
       transition={{ duration: Math.min(0.28, durationMs / 1000), ease: MOTION_EASING.easeOut }}
       className="absolute inset-0 flex items-center justify-center"
     >
-      <div className="flex flex-col items-center gap-1 rounded-[var(--radius-dialog)] border border-gold/75 bg-surface-raised/92 px-7 py-4 text-center shadow-[var(--shadow-dialog)]">
-        <span className="text-[11px] font-semibold tracking-[0.22em] text-gold uppercase">
+      <div className="relative flex flex-col items-center gap-1 overflow-hidden rounded-[var(--radius-dialog)] border border-gold/75 bg-gradient-to-b from-[#172D23]/95 to-[#0D1A15]/95 px-9 py-5 text-center shadow-[0_0_32px_rgba(214,183,123,0.32),0_20px_48px_rgba(0,0,0,0.75)] backdrop-blur-md">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FFF4D1] to-transparent opacity-85"
+        />
+        <span className="text-[10px] font-extrabold tracking-[0.26em] text-gold-highlight uppercase">
           Get Ready
         </span>
-        <span className="tabular-nums text-5xl font-bold leading-none text-text-primary">
+        <span
+          className="bg-gradient-to-b from-[#FFF8E2] via-[#E8C88C] to-[#A67B3A] bg-clip-text text-6xl font-black leading-none text-transparent tabular-nums"
+          style={{
+            fontFamily: 'var(--font-display)',
+            filter: 'drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7))',
+          }}
+        >
           {step}
         </span>
       </div>

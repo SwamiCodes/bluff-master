@@ -46,6 +46,25 @@ export function projectSanitizedView(
   const remainingMs =
     state.turnDeadlineMs !== null ? Math.max(0, state.turnDeadlineMs - nowMs) : 0;
 
+  // Personalize status message for this specific viewer (online & offline safe)
+  let personalizedStatus = state.statusMessage;
+  if (state.challengeReveal && state.phase === 'ROUND_OPEN') {
+    const rev = state.challengeReveal;
+    const cardWord = rev.pileCountCollected === 1 ? 'card' : 'cards';
+    const turnCue =
+      rev.nextRoundOpenerId === viewerId
+        ? 'YOUR TURN'
+        : rev.nextRoundOpenerName
+          ? `${rev.nextRoundOpenerName}'s TURN`
+          : 'Next round';
+    personalizedStatus = `${rev.isTruthful ? 'TRUE CLAIM!' : 'BLUFF CAUGHT!'} · ${rev.collectorName} takes ${rev.pileCountCollected} ${cardWord} · ${turnCue}`;
+  } else if (state.phase === 'MATCH_FINISHED' && state.result?.winnerId) {
+    personalizedStatus =
+      state.result.winnerId === viewerId
+        ? 'You win!'
+        : `${state.result.winnerName ?? 'Player'} wins!`;
+  }
+
   return {
     matchId: state.matchId,
     stateVersion: state.stateVersion,
@@ -95,7 +114,7 @@ export function projectSanitizedView(
             isPaused: false,
           }
         : null,
-    statusMessage: state.statusMessage,
+    statusMessage: personalizedStatus,
     history: [...state.history],
     result: state.result,
   };

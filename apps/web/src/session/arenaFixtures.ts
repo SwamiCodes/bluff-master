@@ -138,9 +138,18 @@ export function buildDynamicArenaView(params: DynamicArenaParams): SanitizedMatc
             { id: 'rev-qd', rank: 'Q', suit: 'diamonds' },
           ],
           claimWasTrue: false,
+          isTruthful: false,
+          isBluff: true,
+          challengeWinnerId: 'p1',
+          challengeWinnerName: 'You',
+          challengeLoserId: latestClaimant.id,
+          challengeLoserName: latestClaimant.name,
+          pileCollectorId: latestClaimant.id,
           collectorId: latestClaimant.id,
           collectorName: latestClaimant.name,
           pileCountCollected: 14,
+          nextRoundOpenerId: 'p1',
+          nextRoundOpenerName: 'You',
         }
       : null,
     legalActions: {

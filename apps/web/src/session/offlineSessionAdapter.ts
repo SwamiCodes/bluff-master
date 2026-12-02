@@ -242,7 +242,12 @@ export class OfflineSessionAdapter implements GameSession {
 
     const baseDelay =
       this.fastCpuDelayMs ?? computeCpuThinkDelayMs(this.difficulty, remainingMs, this.rng);
-    const delayMs = afterReveal ? Math.min(remainingMs - 1000, baseDelay + 900) : baseDelay;
+    const delayMs =
+      afterReveal && this.fastCpuDelayMs === undefined
+        ? Math.min(remainingMs - 1000, Math.max(10_000, baseDelay + 900))
+        : afterReveal
+          ? Math.min(remainingMs - 1000, baseDelay + 900)
+          : baseDelay;
     const expectedTurnId = this.state.turnId;
 
     this.cpuTimer = setTimeout(() => {

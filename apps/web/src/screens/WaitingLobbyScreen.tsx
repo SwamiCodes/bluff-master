@@ -138,8 +138,13 @@ export function WaitingLobbyScreen() {
     <PortraitShell maxWidthClass="max-w-xl">
       <div data-testid="waiting-lobby-screen" className="flex flex-col gap-4">
         <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-text-primary">Waiting Lobby</h1>
+          <div className="flex items-center gap-2.5">
+            <div>
+              <div className="text-[10px] font-bold tracking-[0.2em] text-gold/85 uppercase">
+                Private Table
+              </div>
+              <h1 className="text-xl font-bold tracking-tight text-text-primary">Waiting Lobby</h1>
+            </div>
             {roomState.connectionStatus === 'reconnecting' ? (
               <StatusPill tone="warning" icon={<WifiOff className="h-3 w-3" />}>
                 Reconnecting…
@@ -160,13 +165,17 @@ export function WaitingLobbyScreen() {
         </header>
 
         {/* Room code & invite actions */}
-        <section className="flex flex-col items-center gap-3 rounded-[var(--radius-dialog)] border border-gold/60 bg-[radial-gradient(ellipse_at_top,var(--felt-light)_0%,var(--felt-base)_80%)] p-5 text-center shadow-[var(--shadow-dialog)]">
-          <span className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
-            Room Code
+        <section className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-[var(--radius-dialog)] border-[1.5px] border-[#F0D69E]/80 bg-[radial-gradient(ellipse_at_top,#277750_0%,#144B33_60%,#0C2F20_100%)] p-5 text-center shadow-[0_0_26px_rgba(214,183,123,0.22),0_18px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,248,224,0.3)]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FFF5D4] to-transparent opacity-80"
+          />
+          <span className="rounded-full border border-gold/45 bg-arena-bg/40 px-3 py-0.5 text-[10px] font-bold tracking-[0.22em] text-gold-highlight uppercase">
+            Private Table Code
           </span>
           <div
             data-testid="lobby-room-code"
-            className="font-mono text-3xl font-bold tracking-[0.28em] text-text-primary tabular-nums"
+            className="rounded-xl border border-gold/40 bg-arena-bg/65 px-6 py-2 font-mono text-3xl font-extrabold tracking-[0.28em] text-[#FFF4D6] shadow-inner tabular-nums"
           >
             {room.code}
           </div>
@@ -175,7 +184,7 @@ export function WaitingLobbyScreen() {
             <GameButton
               size="sm"
               variant="secondary"
-              iconLeft={<Copy className="h-4 w-4" aria-hidden="true" />}
+              iconLeft={<Copy className="h-4 w-4 text-gold" aria-hidden="true" />}
               onClick={() => {
                 void copyText(room.code, 'Code copied');
               }}
@@ -185,7 +194,7 @@ export function WaitingLobbyScreen() {
             <GameButton
               size="sm"
               variant="secondary"
-              iconLeft={<Share2 className="h-4 w-4" aria-hidden="true" />}
+              iconLeft={<Share2 className="h-4 w-4 text-gold" aria-hidden="true" />}
               onClick={() => {
                 void handleShare();
               }}
@@ -195,7 +204,7 @@ export function WaitingLobbyScreen() {
             <GameButton
               size="sm"
               variant="secondary"
-              iconLeft={<QrCode className="h-4 w-4" aria-hidden="true" />}
+              iconLeft={<QrCode className="h-4 w-4 text-gold" aria-hidden="true" />}
               onClick={() => {
                 setQrOpen(true);
               }}
@@ -212,43 +221,72 @@ export function WaitingLobbyScreen() {
         </section>
 
         {/* Real live seat list */}
-        <section className="flex flex-col gap-3 rounded-[var(--radius-dialog)] border border-border-subtle bg-surface/75 p-4">
+        <section className="flex flex-col gap-3 rounded-[var(--radius-dialog)] border border-gold/30 bg-[#12201A]/85 p-4 shadow-[0_16px_38px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(214,183,123,0.16)] backdrop-blur-md">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-text-primary tabular-nums">
-              Players ({room.members.length} / {room.maxPlayers})
+            <h2 className="text-sm font-bold text-text-primary tabular-nums">
+              Table Seats ({room.members.length} / {room.maxPlayers})
             </h2>
+            <span className="text-[11px] font-medium text-gold/80">
+              {room.deckCount === 1 ? '1 Deck · 52 Cards' : '2 Decks · 104 Cards'}
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {room.members.map((p) => {
               const isLocal = p.id === localPlayerId;
+              const initials = p.name.trim().slice(0, 2).toUpperCase();
               return (
                 <div
                   key={p.id}
                   data-testid={`lobby-member-${p.id}`}
-                  className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-border-control/60 bg-surface-raised px-3 py-2"
+                  className={[
+                    'flex items-center justify-between gap-2 rounded-[var(--radius-control)] border px-3 py-2.5 transition-colors',
+                    p.isHost
+                      ? 'border-gold/55 bg-gradient-to-b from-[#1D3228] to-[#13221B]'
+                      : 'border-gold/20 bg-[#15261E]/85',
+                  ].join(' ')}
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-text-primary">
-                        {p.name}
-                      </span>
-                      {isLocal ? (
-                        <span className="rounded bg-felt-base px-1 py-0.5 text-[10px] font-semibold text-gold uppercase">
-                          You
-                        </span>
-                      ) : null}
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div
+                      className={[
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold',
+                        p.isHost
+                          ? 'border-gold-highlight bg-gradient-to-b from-[#EED49B] to-[#C29752] text-[#141F17]'
+                          : 'border-gold/35 bg-felt-base/70 text-gold-highlight',
+                      ].join(' ')}
+                    >
+                      {initials}
                     </div>
-                    <div className="text-[11px] text-text-secondary">
-                      {p.connection === 'reconnecting'
-                        ? 'Reconnecting…'
-                        : p.isHost
-                          ? 'Host'
-                          : 'Connected'}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-sm font-semibold text-text-primary">
+                          {p.name}
+                        </span>
+                        {isLocal ? (
+                          <span className="rounded bg-felt-base px-1.5 py-0.5 text-[9px] font-bold text-gold-highlight uppercase">
+                            You
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            p.connection === 'reconnecting' ? 'bg-warning' : 'bg-success'
+                          }`}
+                        />
+                        <span>
+                          {p.connection === 'reconnecting'
+                            ? 'Reconnecting…'
+                            : p.isHost
+                              ? 'Host'
+                              : 'Ready'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   {p.isHost ? (
-                    <Crown className="h-4 w-4 shrink-0 text-gold" aria-label="Host" />
+                    <Crown className="h-4 w-4 shrink-0 text-gold-highlight" aria-label="Host" />
                   ) : null}
                 </div>
               );
@@ -257,7 +295,7 @@ export function WaitingLobbyScreen() {
             {Array.from({ length: emptySeatCount }, (_, i) => (
               <div
                 key={`empty-${i}`}
-                className="flex items-center justify-center rounded-[var(--radius-control)] border border-dashed border-border-subtle/80 bg-arena-bg/40 px-3 py-2.5 text-xs text-text-muted"
+                className="flex items-center justify-center rounded-[var(--radius-control)] border border-dashed border-gold/20 bg-arena-bg/45 px-3 py-3 text-xs text-text-muted"
               >
                 Open seat
               </div>
@@ -347,19 +385,23 @@ export function WaitingLobbyScreen() {
           </>
         }
       >
-        <div className="flex flex-col items-center gap-3 py-2">
-          {qrDataUrl ? (
-            <img
-              src={qrDataUrl}
-              alt={`QR code for room ${room.code}`}
-              className="h-52 w-52 rounded-xl border-2 border-gold/60 bg-card-face p-1.5"
-            />
-          ) : (
-            <div className="flex h-52 w-52 items-center justify-center rounded-xl bg-surface text-xs text-text-secondary">
-              Generating QR…
-            </div>
-          )}
-          <div className="font-mono text-lg font-bold tracking-[0.22em] text-gold">{room.code}</div>
+        <div className="flex flex-col items-center gap-3.5 py-2">
+          <div className="rounded-2xl border border-gold/45 bg-[radial-gradient(ellipse_at_top,#215E40_0%,#113424_100%)] p-3 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={`QR code for room ${room.code}`}
+                className="h-52 w-52 rounded-xl border-2 border-gold-highlight/80 bg-card-face p-2"
+              />
+            ) : (
+              <div className="flex h-52 w-52 items-center justify-center rounded-xl bg-surface text-xs text-text-secondary">
+                Generating QR…
+              </div>
+            )}
+          </div>
+          <div className="rounded-lg border border-gold/35 bg-arena-bg/70 px-4 py-1.5 font-mono text-lg font-extrabold tracking-[0.26em] text-[#FFF4D6]">
+            {room.code}
+          </div>
           <div className="max-w-full truncate text-xs text-text-secondary">{inviteUrl}</div>
         </div>
       </ModalSheet>

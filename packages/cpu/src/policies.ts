@@ -362,9 +362,9 @@ function decideHard(
     const groups = groupHandByRank(view.localHand);
     const entries = Array.from(groups.entries()).sort((a, b) => b[1].length - a[1].length);
     const topGroup = entries[0];
-    // If largest truthful group has >= 2 cards (or finishes hand), play it truthfully (0% risk).
-    // If stuck with only singletons (> 2 cards left), shed 2 singletons as a plausible rank for tempo!
-    if (topGroup && (topGroup[1].length >= 2 || view.localHand.length <= 2)) {
+    // Under Challenge Winner = Next Round Opener, losing a challenge forfeits BOTH the pile
+    // AND opening initiative. Always play largest truthful group cleanly when opening!
+    if (topGroup && topGroup[1].length >= 1) {
       const count = Math.min(topGroup[1].length, legalActions.maxPlayCount);
       return {
         type: 'PLAY_CARDS',
@@ -375,22 +375,12 @@ function decideHard(
         turnId,
       };
     }
-    const twoSingletons = view.localHand.slice(0, Math.min(2, legalActions.maxPlayCount));
-    const claimedRank = twoSingletons[0]?.rank ?? 'K';
-    return {
-      type: 'PLAY_CARDS',
-      cardIds: twoSingletons.map((c) => c.id),
-      claimedRank,
-      actionId: makeActionId(view, 'hard-open-tempo', rng),
-      expectedVersion: view.stateVersion,
-      turnId,
-    };
   }
 
   const locked = legalActions.lockedRank;
   const matching = locked ? view.localHand.filter((c) => c.rank === locked) : [];
 
-  // 1. Always catch mathematically impossible claims
+  // 1. Always catch mathematically impossible claims (100% guaranteed win + opener initiative!)
   if (legalActions.canCallBluff && impossible) {
     return {
       type: 'CALL_BLUFF',
@@ -418,16 +408,20 @@ function decideHard(
     };
   }
 
-  // 3. EV-aware challenge evaluation BEFORE playing when opponent is low or suspicion is strong
+  // 3. Disciplined EV-aware challenge evaluation under Challenge Winner = Next Round Opener:
+  // Losing a challenge is a double penalty (collect pile + hand opponent opening initiative),
+  // so only challenge ordinary claims with high statistical confidence or imminent opponent win.
   if (legalActions.canCallBluff) {
     const claimant = view.seats.find((s) => s.id === view.latestClaim?.claimantId);
     const claimantCount = claimant?.cardCount ?? 10;
     const riskAdjustedThreshold =
-      claimantCount <= 3
-        ? 0.50
-        : view.pileCount >= 10
-          ? 0.78
-          : 0.66;
+      claimantCount <= 2
+        ? 0.58
+        : claimantCount <= 4
+          ? 0.74
+          : view.pileCount >= 6
+            ? 0.88
+            : 0.82;
 
     if (suspicion >= riskAdjustedThreshold) {
       return {
@@ -439,7 +433,7 @@ function decideHard(
     }
   }
 
-  // 4. Play truthful matching cards (shedding all legal copies accelerates depletion safely)
+  // 4. Play truthful matching cards (shedding all legal copies accelerates depletion with 0% bluff risk)
   if (legalActions.canPlay && locked && matching.length > 0) {
     const count = Math.min(matching.length, legalActions.maxPlayCount);
     return {
@@ -452,15 +446,15 @@ function decideHard(
     };
   }
 
-  // 5. Disciplined tempo bluff when pile is small (shed 1-2 singletons)
+  // 5. Selective low-risk tempo bluff only on small piles to shed singletons without losing huge piles
   if (
     legalActions.canPlay &&
     locked &&
-    view.localHand.length > 1 &&
-    view.pileCount <= 6 &&
-    rng.nextFloat() < 0.42
+    view.localHand.length > 2 &&
+    view.pileCount <= 4 &&
+    rng.nextFloat() < 0.28
   ) {
-    const bluffCount = view.pileCount <= 2 && view.localHand.length >= 4 ? 2 : 1;
+    const bluffCount = 1;
     const cardIds = chooseActiveBluffCards(view, bluffCount, true);
     return {
       type: 'PLAY_CARDS',

@@ -69,6 +69,8 @@ export type LatestClaimView = z.infer<typeof LatestClaimViewSchema>;
 
 /**
  * Authorized reveal payload for the challenged latest batch ONLY.
+ * Explicitly separates truthfulness, winner/loser, pile collector, and next round opener
+ * (New_Game_rules.md v1.2: Challenge Winner = Next Round Opener).
  */
 export const ChallengeRevealViewSchema = z.object({
   challengerId: z.string().min(1),
@@ -79,9 +81,18 @@ export const ChallengeRevealViewSchema = z.object({
   claimedCount: z.number().int().min(1).max(8),
   revealedCards: z.array(VisibleCardSchema).min(1).max(8),
   claimWasTrue: z.boolean(),
+  isTruthful: z.boolean(),
+  isBluff: z.boolean(),
+  challengeWinnerId: z.string().min(1),
+  challengeWinnerName: z.string().min(1),
+  challengeLoserId: z.string().min(1),
+  challengeLoserName: z.string().min(1),
+  pileCollectorId: z.string().min(1),
   collectorId: z.string().min(1),
   collectorName: z.string().min(1),
   pileCountCollected: z.number().int().min(1),
+  nextRoundOpenerId: z.string().min(1).nullable(),
+  nextRoundOpenerName: z.string().min(1).nullable(),
 });
 export type ChallengeRevealView = z.infer<typeof ChallengeRevealViewSchema>;
 
@@ -246,6 +257,7 @@ export const PresentationEventTypeSchema = z.enum([
   'REVEAL_RESOLVED',
   'PILE_TRANSFERRED',
   'PILE_DISCARDED',
+  'ROUND_STARTED',
   'MATCH_ENDED',
   'SNAPSHOT_RESTORED',
 ]);
@@ -261,6 +273,11 @@ export const PresentationEventSchema = z.object({
   count: z.number().int().min(0).optional(),
   claimedRank: RankSchema.optional(),
   revealedCards: z.array(VisibleCardSchema).optional(),
+  isTruthful: z.boolean().optional(),
+  isBluff: z.boolean().optional(),
+  challengeWinnerId: z.string().optional(),
+  challengeLoserId: z.string().optional(),
+  nextRoundOpenerId: z.string().nullable().optional(),
   summary: z.string().optional(),
 });
 export type PresentationEvent = z.infer<typeof PresentationEventSchema>;

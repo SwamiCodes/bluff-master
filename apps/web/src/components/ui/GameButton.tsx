@@ -14,14 +14,14 @@ export interface GameButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 
 const VARIANT_CLASSES: Record<GameButtonVariant, string> = {
   primary:
-    'bg-gold text-on-gold border border-gold-highlight shadow-[var(--shadow-control)] hover:bg-gold-highlight active:scale-[0.97]',
+    'bg-gradient-to-b from-[#F0D69E] to-[#C29752] text-[#141F17] font-bold border border-[#FFF1CC]/60 shadow-[0_6px_18px_rgba(214,183,123,0.28),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-105 active:scale-[0.97]',
   secondary:
-    'bg-surface text-text-primary border border-border-control shadow-[var(--shadow-control)] hover:bg-surface-raised active:scale-[0.97]',
+    'bg-[#162720]/90 text-text-primary border border-gold/30 shadow-[0_4px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-gold/70 hover:bg-[#1E342A] active:scale-[0.97]',
   challenge:
-    'bg-challenge text-text-primary border border-danger-text/40 shadow-[var(--shadow-control)] hover:bg-[var(--challenge-hover)] active:scale-[0.97]',
+    'bg-gradient-to-b from-[#A3473C] to-[#783129] text-text-primary border border-danger-text/45 shadow-[0_6px_18px_rgba(135,63,54,0.36),inset_0_1px_0_rgba(255,224,216,0.22)] hover:brightness-110 active:scale-[0.97]',
   ghost:
     'bg-transparent text-text-secondary border border-transparent hover:bg-surface/70 hover:text-text-primary active:scale-[0.97]',
-  icon: 'bg-surface/90 text-text-primary border border-border-subtle hover:bg-surface-raised hover:border-border-control active:scale-[0.97]',
+  icon: 'bg-[#12201A]/85 text-gold border border-gold/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-surface-raised hover:border-gold/75 active:scale-[0.97]',
 };
 
 const SIZE_CLASSES: Record<GameButtonSize, string> = {

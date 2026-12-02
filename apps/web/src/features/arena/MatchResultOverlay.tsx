@@ -68,42 +68,60 @@ export function MatchResultOverlay({
       aria-label="Match result"
       tabIndex={-1}
       data-testid="match-result-overlay"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 focus:outline-none"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md focus:outline-none"
     >
-      <div className="flex max-h-full w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-[var(--radius-dialog)] border border-gold/60 bg-surface-raised p-6 text-center shadow-[var(--shadow-dialog)]">
+      <div className="animate-modal-enter relative flex max-h-full w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-[var(--radius-dialog)] border border-gold-highlight/70 bg-gradient-to-b from-[#193026] to-[#0E1B16] p-6 text-center shadow-[0_0_40px_rgba(214,183,123,0.22),0_24px_60px_rgba(0,0,0,0.75)]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FFF5D4] to-transparent opacity-85"
+        />
         {!isNeutral ? (
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold bg-felt-base text-gold shadow-[var(--shadow-selection)]">
-            <Trophy className="h-7 w-7" aria-hidden="true" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold-highlight bg-gradient-to-b from-[#297450] to-[#13402B] text-[#FFF1C7] shadow-[0_0_26px_rgba(229,197,139,0.42)]">
+            <Trophy className="h-8 w-8" aria-hidden="true" />
           </div>
         ) : null}
 
         <div>
-          <h2 className="text-2xl font-bold text-text-primary">
+          {!isNeutral ? (
+            <div className="text-[10px] font-extrabold tracking-[0.26em] text-gold-highlight uppercase">
+              {localWon ? 'Victory' : 'Match Complete'}
+            </div>
+          ) : null}
+          <h2
+            className={`mt-1 font-black tracking-wide ${
+              isNeutral
+                ? 'text-xl text-text-primary'
+                : 'bg-gradient-to-b from-[#FFF9E6] via-[#E9C98E] to-[#B0833E] bg-clip-text text-3xl text-transparent uppercase'
+            }`}
+            style={isNeutral ? undefined : { fontFamily: 'var(--font-display)' }}
+          >
             {isNeutral
               ? 'Match ended — not enough players'
               : localWon
                 ? 'You win!'
                 : `${result.winnerName ?? 'Player'} wins`}
           </h2>
-          <p className="mt-1 text-xs text-text-secondary">
+          <p className="mt-1.5 text-xs text-text-secondary">
             {isNeutral
               ? 'Fewer than two participants remained. No gameplay winner recorded.'
-              : 'Final claim resolved · Mock match summary'}
+              : 'Final claim resolved · Official match summary'}
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 gap-2 rounded-[var(--radius-control)] border border-border-subtle bg-arena-bg/65 p-3 text-center">
+        <div className="grid w-full grid-cols-2 gap-2.5 rounded-[var(--radius-control)] border border-gold/25 bg-[#0A1310]/85 p-3 text-center shadow-inner">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-text-muted">Duration</div>
-            <div className="mt-0.5 tabular-nums text-sm font-semibold text-text-primary">
+            <div className="text-[10px] font-semibold tracking-wider text-text-muted uppercase">
+              Duration
+            </div>
+            <div className="mt-0.5 font-mono text-sm font-bold text-text-primary tabular-nums">
               {formatDuration(result.durationSeconds)}
             </div>
           </div>
-          <div>
-            <div className="text-[10px] uppercase tracking-wider text-text-muted">
+          <div className="border-l border-gold/15">
+            <div className="text-[10px] font-semibold tracking-wider text-text-muted uppercase">
               Challenges Won
             </div>
-            <div className="mt-0.5 tabular-nums text-sm font-semibold text-gold">
+            <div className="mt-0.5 font-mono text-sm font-bold text-gold-highlight tabular-nums">
               {result.successfulChallenges ?? 0}
             </div>
           </div>

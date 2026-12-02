@@ -35,13 +35,13 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           aria-describedby={describedBy || undefined}
           className={[
             'min-h-[44px] w-full rounded-[var(--radius-control)] px-3.5 py-2.5',
-            'bg-surface text-text-primary placeholder:text-text-muted',
-            'border transition-colors duration-150',
+            'bg-[#0A1310]/90 text-text-primary placeholder:text-text-muted/75',
+            'border transition-all duration-150 focus:outline-none',
             error
-              ? 'border-danger-text focus-visible:outline-danger-text'
-              : 'border-border-control hover:border-gold/70',
+              ? 'border-danger-text focus:border-danger-text'
+              : 'border-gold/25 hover:border-gold/55 focus:border-gold focus:shadow-[0_0_0_3px_rgba(214,183,123,0.16)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
-            monospace ? 'font-mono tracking-[0.2em] uppercase tabular-nums' : 'font-sans',
+            monospace ? 'font-mono font-semibold tracking-[0.2em] uppercase tabular-nums' : 'font-sans',
             className,
           ].join(' ')}
           {...rest}

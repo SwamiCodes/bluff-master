@@ -341,13 +341,22 @@ export function AnimationWorkbench() {
         claimedCount: batchCount,
         revealedCards,
         claimWasTrue,
+        isTruthful: claimWasTrue,
+        isBluff: !claimWasTrue,
+        challengeWinnerId: claimWasTrue ? oppId : 'p1',
+        challengeWinnerName: claimWasTrue ? oppName : 'You',
+        challengeLoserId: claimWasTrue ? 'p1' : oppId,
+        challengeLoserName: claimWasTrue ? 'You' : oppName,
+        pileCollectorId: claimWasTrue ? 'p1' : oppId,
         collectorId: claimWasTrue ? 'p1' : oppId,
         collectorName: claimWasTrue ? 'You' : oppName,
         pileCountCollected: Math.max(batchCount, v.pileCount),
+        nextRoundOpenerId: claimWasTrue ? oppId : 'p1',
+        nextRoundOpenerName: claimWasTrue ? oppName : 'You',
       },
       statusMessage: claimWasTrue
-        ? `Claim was true · You collect ${Math.max(batchCount, v.pileCount)} cards`
-        : `Bluff caught! ${oppName} collects ${Math.max(batchCount, v.pileCount)} cards`,
+        ? `TRUE CLAIM! · You take ${Math.max(batchCount, v.pileCount)} cards · ${oppName}'s TURN`
+        : `BLUFF CAUGHT! · ${oppName} takes ${Math.max(batchCount, v.pileCount)} cards · YOUR TURN`,
     }));
   };
 

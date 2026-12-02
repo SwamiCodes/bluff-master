@@ -71,7 +71,7 @@ export function ClaimDialog({
     >
       <div className="flex flex-col gap-3">
         {/* Selected cards private preview + live non-paused timer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-border-subtle bg-arena-bg/70 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-gold/30 bg-[radial-gradient(ellipse_at_center,#1E5B3E_0%,#113726_100%)] px-3 py-2.5 shadow-inner">
           <div className="flex items-center gap-1.5 overflow-x-auto">
             {selectedCards.slice(0, 8).map((card) => (
               <PlayingCard
@@ -82,7 +82,7 @@ export function ClaimDialog({
                 interactive={false}
               />
             ))}
-            <span className="ml-1 text-xs font-semibold text-gold tabular-nums">
+            <span className="ml-1 text-xs font-bold text-gold-highlight tabular-nums">
               {count} {count === 1 ? 'card' : 'cards'} selected
             </span>
           </div>
@@ -95,7 +95,7 @@ export function ClaimDialog({
           ) : null}
         </div>
 
-        {/* 13-rank selector grid (7 + 6 on wide/landscape) */}
+        {/* 13-rank casino chip selector grid (7 + 6 on wide/landscape) */}
         <div
           role="radiogroup"
           aria-label="Choose claimed rank"
@@ -113,10 +113,10 @@ export function ClaimDialog({
                   setChosenRank(rank);
                 }}
                 className={[
-                  'min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border font-semibold transition-colors',
+                  'min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border font-bold transition-all',
                   isSelected
-                    ? 'border-gold-highlight bg-gold text-on-gold shadow-[var(--shadow-control)]'
-                    : 'border-border-control/70 bg-surface text-text-primary hover:border-gold/70 hover:bg-surface-raised',
+                    ? 'border-[#FFF1CC]/70 bg-gradient-to-b from-[#F0D69E] to-[#C29752] text-[#141F17] shadow-[0_4px_14px_rgba(214,183,123,0.34),inset_0_1px_0_rgba(255,255,255,0.45)]'
+                    : 'border-gold/25 bg-[#0C1713]/90 text-text-primary hover:border-gold/70 hover:bg-surface-raised',
                 ].join(' ')}
               >
                 {rank}

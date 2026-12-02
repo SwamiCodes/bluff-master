@@ -110,7 +110,7 @@ Show result in text with actor names and claim: `Claim was true` or `Bluff caugh
 
 ### 8.3 Pile transfer
 
-Gather revealed cards back into a pile representation and transfer all pile cards to accepted collector. Use 4–10 visual proxies for large piles, with exact `+N cards` label. Travel 300–600 ms toward recipient seat or local fan. Reconcile counts and hand layout to authoritative state, never add cards twice. Earlier pile faces remain hidden. Collector starts the fresh round unless the match has ended. Use a short fade/snap on resize or interruption. Pile transfer must not introduce a local-only extra turn delay.
+Gather revealed cards back into a pile representation and transfer all pile cards to the challenge loser (pile collector). Use 4–10 visual proxies for large piles, with exact `+N cards` label. Travel 300–600 ms toward recipient seat or local fan. Reconcile counts and hand layout to authoritative state, never add cards twice. Earlier pile faces remain hidden. Coordinated sequence: `BLUFF CALLED!` -> highlight challenger & claimant -> reveal latest batch -> `TRUE CLAIM!` / `BLUFF CAUGHT!` -> transfer pile to loser -> `NEW ROUND` -> highlight challenge winner as next opener unless the match has ended. Use a short fade/snap on resize or interruption. Pile transfer must not introduce a local-only extra turn delay.
 
 ## 9. Final claim and match result (approved Option A)
 
@@ -120,7 +120,7 @@ When a claimant has zero cards after accepted play, display `Final claim — Cal
 |---|---|
 | Final Pass or legal timeout | No reveal; announce confirmed claimant victory |
 | Final challenge, claim true | Reveal latest batch; challenger collects pile; claimant wins |
-| Final challenge, claim false | Reveal latest batch; claimant collects pile; game continues and collector opens |
+| Final challenge, claim false | Reveal latest batch; claimant collects pile; game continues and challenger (challenge winner) opens |
 | Insufficient players termination | Neutral result; no crown or victory sound |
 
 Do not automatically declare winner from hand count, timer animation or disconnect. Final responder removal policy is pending in GAME-RULES.md. Show winner only on authoritative match result. If a legitimate final challenge includes collection, retain the outcome context before transitioning to results, without inventing a new gameplay phase.

@@ -45,11 +45,11 @@ const STEPS = [
   },
   {
     title: '4. Calling Bluff',
-    body: 'Only the current next eligible player may Call Bluff on the latest played batch. Only that latest batch is revealed. If every revealed card matches the declared rank, the challenger collects the entire center pile. If any card differs, the claimant collects the entire pile. The collector starts the next round.',
+    body: 'Only the current next eligible player may Call Bluff on the latest played batch. Only that latest batch is revealed. If every revealed card matches the declared rank (TRUE CLAIM!), the claimant wins the challenge, the challenger collects the entire center pile, and the claimant opens the next round. If any card differs (BLUFF CAUGHT!), the challenger wins, the claimant collects the pile, and the challenger opens the next round.',
   },
   {
     title: '5. Final Claim & Winning (Option A)',
-    body: 'Emptying your hand makes you a provisional winner. Only the next eligible player may Call Bluff or Pass (30-second timer; timeout counts as Pass). If they Pass or challenge a true claim, you win! If they catch a bluff, you collect the pile and the match continues.',
+    body: 'Emptying your hand makes you a provisional winner. Only the next eligible player may Call Bluff or Pass (30-second timer; timeout counts as Pass). If they Pass or challenge a truthful claim, you win! If they catch a bluff, you collect the pile and the challenger opens a fresh round.',
   },
 ] as const;
 
@@ -105,8 +105,25 @@ export function HowToPlayDialog({ open, onClose }: HowToPlayDialogProps) {
         </div>
       }
     >
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-center gap-2 rounded-[var(--radius-panel)] border border-trim-dark bg-[radial-gradient(ellipse_at_center,var(--felt-light)_0%,var(--felt-base)_76%)] py-4">
+      <div className="flex flex-col gap-3.5">
+        {/* Step progress dots */}
+        <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+          {STEPS.map((_, idx) => (
+            <span
+              key={idx}
+              className={[
+                'h-1.5 rounded-full transition-all duration-200',
+                idx === step
+                  ? 'w-7 bg-gradient-to-r from-[#C29752] to-[#F0D69E]'
+                  : idx < step
+                    ? 'w-2 bg-gold/65'
+                    : 'w-2 bg-gold/20',
+              ].join(' ')}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center justify-center gap-2 rounded-[var(--radius-panel)] border-[3px] border-trim-dark bg-[radial-gradient(ellipse_at_center,#256F4C_0%,#144932_76%)] py-4 shadow-[inset_0_0_0_1.5px_rgba(229,197,139,0.55),inset_0_8px_24px_rgba(0,0,0,0.45)]">
           {cards.map((card) => (
             <PlayingCard
               key={card.id}
