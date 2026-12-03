@@ -15,7 +15,7 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: ALLOWED_ORIGINS
-        value: https://bluffmaster.vercel.app
+        value: https://playbluffmaster.vercel.app
       - key: ALLOW_LAN_ORIGINS
         value: "false"
       - key: MAX_ROOMS
