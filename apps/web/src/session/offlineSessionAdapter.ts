@@ -58,6 +58,7 @@ export class OfflineSessionAdapter implements GameSession {
   private cpuTimer: ReturnType<typeof setTimeout> | null = null;
   private tickInterval: ReturnType<typeof setInterval> | null = null;
   private visibilityHandler: (() => void) | null = null;
+  private lastEmittedSecond: number | null = null;
 
   constructor(options: OfflineMatchOptions) {
     this.difficulty = options.difficulty;
@@ -198,8 +199,12 @@ export class OfflineSessionAdapter implements GameSession {
       }
       if (this.state.turnDeadlineMs !== null && now >= this.state.turnDeadlineMs) {
         this.resolveTimeout(now);
-      } else {
-        this.emitView();
+      } else if (this.state.turnDeadlineMs !== null) {
+        const sec = Math.ceil(Math.max(0, this.state.turnDeadlineMs - now) / 1000);
+        if (sec !== this.lastEmittedSecond) {
+          this.lastEmittedSecond = sec;
+          this.emitView();
+        }
       }
     }, 250);
 
@@ -307,6 +312,9 @@ export class OfflineSessionAdapter implements GameSession {
 
   private emitView(): void {
     const view = this.getView();
+    this.lastEmittedSecond = view.turnDeadline
+      ? Math.ceil(Math.max(0, view.turnDeadline.remainingMs) / 1000)
+      : null;
     for (const listener of this.viewListeners) {
       listener(view);
     }

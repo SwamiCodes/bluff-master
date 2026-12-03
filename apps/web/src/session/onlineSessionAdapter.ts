@@ -32,7 +32,8 @@ export interface OnlineRoomState {
 type RoomStateListener = (state: OnlineRoomState) => void;
 
 const SESSION_STORAGE_KEY = 'free-arena-online-session-v1';
-const CONNECT_TIMEOUT_MS = 12_000; // Accommodates free-tier backend cold starts without hanging indefinitely
+const CONNECT_TIMEOUT_MS = 35_000; // Handles Render free-tier cold-start wakeups gracefully
+const COMMAND_ACK_TIMEOUT_MS = 8_000;
 
 function resolveServerUrl(): string {
   const envUrl = import.meta.env.VITE_SERVER_URL as string | undefined;
@@ -99,6 +100,8 @@ export class OnlineSessionAdapter implements GameSession {
   private readonly eventListeners = new Set<PresentationEventListener>();
   private readonly roomListeners = new Set<RoomStateListener>();
   private tickTimer: ReturnType<typeof setInterval> | null = null;
+  private lastEmittedSecond: number | null = null;
+  private lastEmittedReconnectSecond: number | null = null;
 
   constructor() {
     const saved = readStoredSession();
@@ -125,6 +128,16 @@ export class OnlineSessionAdapter implements GameSession {
 
   public hasMatchView(): boolean {
     return this.matchView !== null;
+  }
+
+  /**
+   * Quietly pre-opens the Socket.IO connection when the user enters Multiplayer/Create/Join
+   * so clicking "Create Room" or "Join Room" completes in ~20ms with zero handshake wait.
+   */
+  public warmupConnection(): void {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    if (this.socket?.connected) return;
+    void this.ensureConnected();
   }
 
   public getView(): SanitizedMatchView {
@@ -304,7 +317,12 @@ export class OnlineSessionAdapter implements GameSession {
         message: 'Disconnected from server. Waiting to reconnect…',
       };
     }
-    return this.emitAck<CommandAck>(this.socket, 'game:command', command);
+    return this.emitAck<CommandAck>(
+      this.socket,
+      'game:command',
+      command,
+      COMMAND_ACK_TIMEOUT_MS,
+    );
   }
 
   public dispose(): void {
@@ -325,9 +343,9 @@ export class OnlineSessionAdapter implements GameSession {
       const sock = io(resolveServerUrl(), {
         transports: ['websocket', 'polling'],
         reconnection: true,
-        reconnectionAttempts: 6,
-        reconnectionDelay: 1000,
-        reconnectionDelayMax: 5000,
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 500,
+        reconnectionDelayMax: 3_000,
         timeout: CONNECT_TIMEOUT_MS,
       });
 
@@ -378,6 +396,7 @@ export class OnlineSessionAdapter implements GameSession {
       sock.on('match:update', (envelope: MatchUpdateEnvelope) => {
         this.serverOffsetMs = envelope.serverNowMs - Date.now();
         this.matchView = envelope.view;
+        this.lastEmittedSecond = null;
         this.ensureTickTimer();
         this.emitView();
         for (const evt of envelope.events) {
@@ -407,14 +426,18 @@ export class OnlineSessionAdapter implements GameSession {
         activeSock.off('connect_error', onError);
         resolve(activeSock);
       };
-      const onError = () => {
-        clearTimeout(timer);
-        activeSock.off('connect', onConnect);
-        resolve(null);
+      const onError = (err: Error) => {
+        // Only abort immediately on hard server rejections; allow seamless websocket -> polling fallback
+        if (err.message === 'ORIGIN_NOT_ALLOWED' || err.message === 'SERVER_CAPACITY') {
+          clearTimeout(timer);
+          activeSock.off('connect', onConnect);
+          activeSock.off('connect_error', onError);
+          resolve(null);
+        }
       };
 
       activeSock.once('connect', onConnect);
-      activeSock.once('connect_error', onError);
+      activeSock.on('connect_error', onError);
     });
   }
 
@@ -463,11 +486,25 @@ export class OnlineSessionAdapter implements GameSession {
   private ensureTickTimer(): void {
     if (this.tickTimer !== null) return;
     this.tickTimer = setInterval(() => {
-      if (this.matchView) {
-        this.emitView();
+      if (this.matchView?.turnDeadline) {
+        const estServerNow = Date.now() + this.serverOffsetMs;
+        const deadlineEpoch = this.matchView.turnDeadline.deadlineEpochMs;
+        const remainingMs =
+          deadlineEpoch !== null
+            ? Math.max(0, deadlineEpoch - estServerNow)
+            : this.matchView.turnDeadline.remainingMs;
+        const sec = Math.ceil(remainingMs / 1000);
+        if (sec !== this.lastEmittedSecond) {
+          this.lastEmittedSecond = sec;
+          this.emitView();
+        }
       }
-      if (this.connectionStatus === 'reconnecting') {
-        this.emitRoomState();
+      if (this.connectionStatus === 'reconnecting' && this.disconnectedAtMs !== null) {
+        const recSec = Math.ceil(Math.max(0, 30_000 - (Date.now() - this.disconnectedAtMs)) / 1000);
+        if (recSec !== this.lastEmittedReconnectSecond) {
+          this.lastEmittedReconnectSecond = recSec;
+          this.emitRoomState();
+        }
       }
     }, 250);
   }
@@ -477,13 +514,20 @@ export class OnlineSessionAdapter implements GameSession {
       clearInterval(this.tickTimer);
       this.tickTimer = null;
     }
+    this.lastEmittedSecond = null;
+    this.lastEmittedReconnectSecond = null;
   }
 
-  private emitAck<T>(socket: Socket, event: string, payload?: unknown): Promise<T> {
+  private emitAck<T>(
+    socket: Socket,
+    event: string,
+    payload?: unknown,
+    timeoutMs = CONNECT_TIMEOUT_MS,
+  ): Promise<T> {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         reject(new Error('Server request timed out.'));
-      }, CONNECT_TIMEOUT_MS);
+      }, timeoutMs);
 
       const handleAck = (ack: T) => {
         clearTimeout(timer);

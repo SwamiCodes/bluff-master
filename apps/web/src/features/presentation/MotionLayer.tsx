@@ -89,9 +89,22 @@ export function MotionLayer({ effects, reducedMotion }: MotionLayerProps) {
                 <PassBadgeVisual
                   key={effect.id}
                   actorName={effect.actorName}
+                  isLocal={effect.isLocal}
                   point={effect.point}
                   isAuto={effect.isAuto}
                   durationMs={effect.durationMs}
+                />
+              );
+
+            case 'table_announcement':
+              return (
+                <TableAnnouncementVisual
+                  key={effect.id}
+                  headline={effect.headline}
+                  subtext={effect.subtext}
+                  tone={effect.tone}
+                  center={effect.center}
+                  reducedMotion={reducedMotion}
                 />
               );
 
@@ -128,9 +141,17 @@ export function MotionLayer({ effects, reducedMotion }: MotionLayerProps) {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16, ease: MOTION_EASING.easeOut }}
                   style={{ left: `${effect.center.x}px`, top: `${effect.center.y}px` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-danger-text/80 bg-gradient-to-r from-[#782E26]/95 to-[#9E3E34]/95 px-4 py-1 text-xs font-extrabold tracking-[0.16em] text-[#FFF4F0] uppercase shadow-[0_0_24px_rgba(163,71,60,0.55)]"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center rounded-[var(--radius-panel)] border border-[#F08373]/80 bg-[#0B2117]/95 px-4 py-1.5 text-center shadow-[0_6px_24px_rgba(0,0,0,0.6)]"
                 >
-                  BLUFF CALLED!
+                  <span
+                    style={{ fontFamily: 'var(--font-hud)' }}
+                    className="text-sm font-extrabold leading-none tracking-[0.14em] text-[#F08373] uppercase"
+                  >
+                    BLUFF CALLED!
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-medium text-[#FFF8E7] whitespace-nowrap">
+                    {effect.challengerName} challenges {effect.claimantName}
+                  </span>
                 </motion.div>
               );
 
@@ -144,9 +165,17 @@ export function MotionLayer({ effects, reducedMotion }: MotionLayerProps) {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: MOTION_EASING.easeOut }}
                   style={{ left: `${effect.center.x}px`, top: `${effect.center.y}px` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-highlight/80 bg-gradient-to-r from-[#162C22]/95 via-[#1F3D2F]/95 to-[#162C22]/95 px-4 py-1 text-[11px] font-extrabold tracking-[0.14em] text-gold-highlight uppercase shadow-[0_0_22px_rgba(229,197,139,0.35)]"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center rounded-[var(--radius-panel)] border border-[#D6B77B]/80 bg-[#0B2117]/95 px-4 py-1.5 text-center shadow-[0_6px_22px_rgba(0,0,0,0.58)]"
                 >
-                  NEW ROUND · {effect.isLocalOpener ? 'YOUR TURN' : `${effect.openerName}'s TURN`}
+                  <span
+                    style={{ fontFamily: 'var(--font-hud)' }}
+                    className="text-sm font-extrabold leading-none tracking-[0.16em] text-[#D6B77B] uppercase"
+                  >
+                    NEW ROUND
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-semibold text-[#FFF8E7] whitespace-nowrap">
+                    {effect.isLocalOpener ? 'YOUR TURN' : `${effect.openerName} starts`}
+                  </span>
                 </motion.div>
               );
 
@@ -470,11 +499,13 @@ function CardPlayTravelVisual({
 
 function PassBadgeVisual({
   actorName,
+  isLocal,
   point,
   isAuto,
   durationMs,
 }: {
   actorName: string;
+  isLocal?: boolean;
   point: { x: number; y: number };
   isAuto?: boolean;
   durationMs: number;
@@ -483,17 +514,71 @@ function PassBadgeVisual({
     audioService.play('pass');
   }, []);
 
+  const label = isAuto
+    ? isLocal
+      ? 'AUTO-PASS'
+      : `${actorName} · AUTO-PASS`
+    : isLocal
+      ? 'YOU PASSED'
+      : `${actorName} PASSED`;
+
   return (
     <motion.div
       data-testid="motion-pass-badge"
-      style={{ left: `${point.x}px`, top: `${point.y}px` }}
-      initial={{ opacity: 0, y: 6, scale: 0.92 }}
-      animate={{ opacity: 1, y: -10, scale: 1 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: Math.min(0.18, durationMs / 1000), ease: MOTION_EASING.easeOut }}
-      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-border-control bg-surface-raised/95 px-2.5 py-0.5 text-[11px] font-semibold text-text-primary shadow-[var(--shadow-control)] whitespace-nowrap"
+      style={{ left: `${point.x}px`, top: `${point.y}px`, fontFamily: 'var(--font-hud)' }}
+      initial={{ opacity: 0, y: 8, scale: 0.9 }}
+      animate={{ opacity: 1, y: -14, scale: 1 }}
+      exit={{ opacity: 0, y: -22 }}
+      transition={{ duration: Math.min(0.2, durationMs / 1000), ease: MOTION_EASING.easeOut }}
+      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E5A84B]/80 bg-[#0B2117]/96 px-3 py-0.5 text-xs font-extrabold tracking-[0.1em] text-[#F2D399] uppercase shadow-[0_4px_16px_rgba(0,0,0,0.55)] whitespace-nowrap"
     >
-      {isAuto ? `${actorName} · Auto-pass` : `${actorName} passed`}
+      {label}
+    </motion.div>
+  );
+}
+
+const ANNOUNCEMENT_TONE_STYLES = {
+  gold: 'border-[#D6B77B]/80 text-[#D6B77B]',
+  pass: 'border-[#E5A84B]/80 text-[#F2D399]',
+  warning: 'border-[#E5A84B]/85 text-[#E5A84B]',
+  danger: 'border-[#F08373]/85 text-[#F08373]',
+  info: 'border-[#365440] text-[#FFF8E7]',
+} as const;
+
+function TableAnnouncementVisual({
+  headline,
+  subtext,
+  tone,
+  center,
+  reducedMotion,
+}: {
+  headline: string;
+  subtext?: string;
+  tone: 'gold' | 'pass' | 'warning' | 'danger' | 'info';
+  center: { x: number; y: number };
+  reducedMotion: boolean;
+}) {
+  return (
+    <motion.div
+      data-testid="motion-table-announcement"
+      style={{ left: `${center.x}px`, top: `${center.y}px` }}
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
+      transition={{ duration: reducedMotion ? 0.08 : 0.18, ease: MOTION_EASING.easeOut }}
+      className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center rounded-[var(--radius-panel)] border bg-[#0B2117]/95 px-4 py-1.5 text-center shadow-[0_6px_22px_rgba(0,0,0,0.58)] ${ANNOUNCEMENT_TONE_STYLES[tone]}`}
+    >
+      <span
+        style={{ fontFamily: 'var(--font-hud)' }}
+        className="text-sm font-extrabold leading-none tracking-[0.14em] uppercase whitespace-nowrap"
+      >
+        {headline}
+      </span>
+      {subtext ? (
+        <span className="mt-0.5 text-[10px] font-medium text-[#A9BCB0] whitespace-nowrap">
+          {subtext}
+        </span>
+      ) : null}
     </motion.div>
   );
 }

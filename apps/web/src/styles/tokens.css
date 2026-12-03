@@ -25,9 +25,36 @@
   --warning: #e5c58b;
   --focus: #f2d89d;
 
+  /* Gameplay Table HUD Tokens (tableUI.md §13) */
+  --hud-bg: #0b2117;
+  --hud-inactive-border: #365440;
+  --hud-text-primary: #fff8e7;
+  --timer-gold: #d6b77b;
+  --timer-warning: #e5a84b;
+  --timer-critical: #e56754;
+  --claim-true: #73c99a;
+  --claim-bluff: #f08373;
+
+  /* Collector's Edition Creator Card Tokens (easteregg.md §3) */
+  --collector-emerald-deep: #0d2b1e;
+  --collector-emerald-highlight: #205a40;
+  --collector-foil-highlight: #f0d69e;
+  --collector-foil-shadow: #8c6939;
+  --collector-ivory-muted: #b9c6b8;
+  --collector-foil: linear-gradient(
+    135deg,
+    #8c6939 0%,
+    #f0d69e 25%,
+    #d6b77b 50%,
+    #b18d51 75%,
+    #f0d69e 100%
+  );
+
   /* Typography */
   --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
-  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-brand: 'Montserrat', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-hud: 'Barlow Condensed', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ui: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 
   /* Radii */

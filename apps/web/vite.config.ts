@@ -11,9 +11,10 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: 'auto',
       manifest: {
-        name: 'Free Arena — Bluff',
-        short_name: 'Bluff Arena',
-        description: 'Classic Bluff card game — Play offline vs CPU or with friends.',
+        name: 'Bluff Master — Free Online Bluff Card Game',
+        short_name: 'Bluff Master',
+        description:
+          'Play classic Bluff online with friends in private 2–8 player rooms or offline vs smart CPU opponents. 100% free, no login required.',
         theme_color: '#0b1412',
         background_color: '#0b1412',
         display: 'standalone',
@@ -36,8 +37,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,ico,png,woff2}'],
+        globIgnores: ['og-preview.png'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/socket\.io/, /^\/api/, /^\/health/, /^\/ready/],
+        navigateFallbackDenylist: [
+          /^\/socket\.io/,
+          /^\/api/,
+          /^\/health/,
+          /^\/ready/,
+          /^\/robots\.txt/,
+          /^\/sitemap\.xml/,
+        ],
         clientsClaim: true,
         cleanupOutdatedCaches: true,
       },

@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useMemo,
   useRef,
@@ -22,6 +23,42 @@ export interface FanHandProps {
 
 const SWIPE_CANCEL_THRESHOLD_PX = 8;
 
+function areFanPropsEqual(prev: FanHandProps, next: FanHandProps): boolean {
+  if (
+    prev.disabled !== next.disabled ||
+    prev.emptyLabel !== next.emptyLabel ||
+    prev.selectedIds !== next.selectedIds ||
+    prev.cards.length !== next.cards.length
+  ) {
+    return false;
+  }
+
+  const pg = prev.geometry;
+  const ng = next.geometry;
+  if (
+    pg.cardWidth !== ng.cardWidth ||
+    pg.cardHeight !== ng.cardHeight ||
+    pg.spacing !== ng.spacing ||
+    pg.maxAngle !== ng.maxAngle ||
+    pg.arcDepth !== ng.arcDepth ||
+    pg.lift !== ng.lift ||
+    pg.needsScroll !== ng.needsScroll ||
+    pg.contentWidth !== ng.contentWidth ||
+    pg.rackHeight !== ng.rackHeight ||
+    pg.availableWidth !== ng.availableWidth
+  ) {
+    return false;
+  }
+
+  if (prev.cards !== next.cards) {
+    for (let i = 0; i < prev.cards.length; i += 1) {
+      if (prev.cards[i]?.id !== next.cards[i]?.id) return false;
+    }
+  }
+
+  return true;
+}
+
 /**
  * Production Adaptive Curved Fan Card Rack (CARD-DESIGN.md §9, RESPONSIVE.md §6).
  * - Uses approved Option A 52-card SVG deck.
@@ -29,8 +66,9 @@ const SWIPE_CANCEL_THRESHOLD_PX = 8;
  * - Enforces pointer swipe-vs-tap discrimination (8px threshold).
  * - Supports keyboard Left/Right focus navigation.
  * - Flattens arc and enables local horizontal scroll for large hands (up to 104 cards).
+ * - Memoized with geometry/hand equality so countdown ticks never rerender playing cards.
  */
-export function FanHand({
+export const FanHand = memo(function FanHand({
   cards,
   selectedIds,
   onToggleCard,
@@ -209,4 +247,4 @@ export function FanHand({
       ) : null}
     </div>
   );
-}
+}, areFanPropsEqual);

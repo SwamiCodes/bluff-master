@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameArena, solveArenaLayout } from '../features/arena';
+import { resolveTimerUrgency } from '../components/ui';
 import { ArenaOrientationController } from '../platform/orientationController';
 import {
   ARENA_HAND_SIZE_PRESETS,
@@ -131,5 +132,90 @@ describe('M2 — Responsive Gameplay Arena & Layout Solver', () => {
     const state = await controller.enterImmersiveLandscape();
     expect(state.isFullscreen).toBe(false);
     await expect(controller.releaseOnExit()).resolves.toBeUndefined();
+  });
+
+  it('implements tableUI.md integrated HUD: circular timer thresholds, BLUFF MASTER branding, central claim hierarchy, and pass cues', () => {
+    // 1. Timer urgency thresholds (tableUI.md §8)
+    expect(resolveTimerUrgency(30)).toBe('gold');
+    expect(resolveTimerUrgency(16)).toBe('gold');
+    expect(resolveTimerUrgency(15)).toBe('warning');
+    expect(resolveTimerUrgency(6)).toBe('warning');
+    expect(resolveTimerUrgency(5)).toBe('critical');
+    expect(resolveTimerUrgency(1)).toBe('critical');
+    expect(resolveTimerUrgency(0)).toBe('expired');
+
+    // 2. Local active turn with active claim: single circular timer, BLUFF MASTER branding, separated rank/claim/pile
+    const activeView = buildDynamicArenaView({ playerCount: 4, handSize: 13, scenario: 'active' });
+    const { rerender } = render(
+      <GameArena
+        view={activeView}
+        selectedCardIds={[]}
+        pending={false}
+        onToggleCard={vi.fn()}
+        onClearSelection={vi.fn()}
+        onSubmitCommand={vi.fn()}
+        suppressRotatePrompt
+      />,
+    );
+
+    expect(screen.getByTestId('table-branding')).toHaveTextContent('BLUFF MASTER');
+    expect(screen.queryByText(/FREE ARENA/i)).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('circular-turn-timer')).toHaveLength(1);
+    expect(screen.getByTestId('local-player-hud')).toHaveAttribute('data-local-turn', 'true');
+    expect(screen.getByTestId('current-rank-value')).toHaveTextContent('K');
+    expect(screen.getByTestId('latest-claim-quantity')).toHaveTextContent(/2 Kings/i);
+
+    // 3. Human opponent active turn (PLAYING...) + local PASSED confirmation badge
+    const waitingView = buildDynamicArenaView({ playerCount: 4, handSize: 13, scenario: 'waiting' });
+    const withPassHistory = {
+      ...waitingView,
+      history: [
+        ...waitingView.history,
+        {
+          id: 'hist-pass-1',
+          sequence: 99,
+          kind: 'pass' as const,
+          actorName: 'You',
+          summary: 'You passed',
+        },
+      ],
+    };
+
+    rerender(
+      <GameArena
+        view={withPassHistory}
+        selectedCardIds={[]}
+        pending={false}
+        onToggleCard={vi.fn()}
+        onClearSelection={vi.fn()}
+        onSubmitCommand={vi.fn()}
+        suppressRotatePrompt
+      />,
+    );
+
+    expect(screen.getAllByTestId('circular-turn-timer')).toHaveLength(1);
+    expect(screen.getByTestId('local-player-hud')).toHaveAttribute('data-local-turn', 'false');
+    expect(screen.getByTestId('local-passed-badge')).toHaveTextContent('PASSED');
+    expect(screen.getByTestId('seat-active-status-p2')).toHaveTextContent('PLAYING...');
+
+    // 4. CPU opponent active turn shows THINKING...
+    const cpuWaitingView = {
+      ...withPassHistory,
+      seats: withPassHistory.seats.map((s) =>
+        s.id === 'p2' ? { ...s, connection: 'cpu' as const } : s,
+      ),
+    };
+    rerender(
+      <GameArena
+        view={cpuWaitingView}
+        selectedCardIds={[]}
+        pending={false}
+        onToggleCard={vi.fn()}
+        onClearSelection={vi.fn()}
+        onSubmitCommand={vi.fn()}
+        suppressRotatePrompt
+      />,
+    );
+    expect(screen.getByTestId('seat-active-status-p2')).toHaveTextContent('THINKING...');
   });
 });

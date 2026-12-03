@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -113,4 +113,66 @@ describe('M3 — Complete Interactive UI/UX Prototype', () => {
     expect(screen.getByTestId('reconnect-overlay')).toHaveTextContent(/24s remaining/i);
     expect(screen.getByRole('dialog', { name: /Leave game\?/i })).toBeInTheDocument();
   });
+
+  it('reveals and returns the Secret 5th Creator Card with exact links, paused fan, and dialog accessibility (easteregg.md)', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/home']}>
+        <Routes>
+          <Route path="/home" element={<HomeScreen />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const fan = screen.getByTestId('home-royal-fan');
+    expect(fan).toHaveAttribute('data-fan-paused', 'false');
+
+    // Only the 5th card in the fan has the reveal trigger semantics (desktop + mobile slot)
+    const triggers = screen.getAllByRole('button', { name: /Reveal secret creator card/i });
+    expect(triggers.length).toBeGreaterThanOrEqual(1);
+
+    // Click top-left emblem or 5th card trigger to open the 3D collector card portal
+    await user.click(screen.getByTestId('home-spade-emblem'));
+
+    const overlay = await screen.findByTestId('creator-card-overlay');
+    expect(overlay).toHaveAttribute('role', 'dialog');
+    expect(overlay).toHaveAttribute('aria-modal', 'true');
+    expect(fan).toHaveAttribute('data-fan-paused', 'true');
+
+    // Verify exact Collector's Edition content & secure links
+    expect(overlay).toHaveTextContent(/JATIN/i);
+    expect(overlay).toHaveTextContent(/@SwamiCodes/);
+    expect(overlay).toHaveTextContent(/THE HOUSE DEALER/i);
+    expect(overlay).toHaveTextContent(/At This Table,/i);
+    expect(overlay).toHaveTextContent(/Bluffing Is Legal\./i);
+
+    const portfolioLink = screen.getByTestId('creator-link-portfolio');
+    const githubLink = screen.getByTestId('creator-link-github');
+    expect(portfolioLink).toHaveAttribute('href', 'https://jatindev-portfolio.vercel.app/');
+    expect(portfolioLink).toHaveAttribute('target', '_blank');
+    expect(portfolioLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(githubLink).toHaveAttribute('href', 'https://github.com/SwamiCodes');
+    expect(githubLink).toHaveAttribute('target', '_blank');
+    expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    // Wait for 820ms opening settle -> interactive open state, clicking card front must NOT close
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('creator-card-overlay')).toHaveAttribute('data-overlay-phase', 'open');
+      },
+      { timeout: 2_000 },
+    );
+    await user.click(screen.getByTestId('creator-card-front'));
+    expect(screen.getByTestId('creator-card-overlay')).toBeInTheDocument();
+
+    // Close via Close button -> completes 620ms return & resumes fan breathing
+    await user.click(screen.getByTestId('creator-card-close'));
+    await waitFor(
+      () => {
+        expect(screen.queryByTestId('creator-card-overlay')).not.toBeInTheDocument();
+        expect(fan).toHaveAttribute('data-fan-paused', 'false');
+      },
+      { timeout: 2_000 },
+    );
+  }, 15_000);
 });

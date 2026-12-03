@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 
 export interface OvalTableProps {
   insetX: number;
@@ -11,7 +11,7 @@ export interface OvalTableProps {
  * Extends downward behind the local card rack so the table and hand share one
  * cohesive physical surface with zero dead horizontal gap.
  */
-export function OvalTable({ insetX, top, bottom }: OvalTableProps) {
+export const OvalTable = memo(function OvalTable({ insetX, top, bottom }: OvalTableProps) {
   const weaveId = useId();
 
   return (
@@ -46,14 +46,6 @@ export function OvalTable({ insetX, top, bottom }: OvalTableProps) {
         style={{ borderRadius: '44% / 50%' }}
         className="pointer-events-none absolute inset-2.5 border border-gold/25"
       />
-
-      {/* Subtle embossed felt watermark positioned cleanly above the fan */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[68%] left-1/2 -translate-x-1/2 select-none text-[10px] font-semibold tracking-[0.28em] text-gold/20 uppercase"
-      >
-        FREE ARENA
-      </span>
     </div>
   );
-}
+});

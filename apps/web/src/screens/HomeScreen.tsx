@@ -1,6 +1,5 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useCallback, useRef, useState, type SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -17,7 +16,16 @@ import {
   VolumeX,
   WifiOff,
 } from 'lucide-react';
-import { APPROVED_TYPOGRAPHY_STUDY, CardBack, PlayingCard, SUIT_PATHS } from '../features/cards';
+import { SUIT_PATHS } from '../features/cards';
+import {
+  CreatorCardOverlay,
+  type CreatorOverlayPhase,
+} from '../features/creator/CreatorCardOverlay';
+import {
+  HomeRoyalFan,
+  type HomeRoyalFanHandle,
+  type SecretCardSourceGeometry,
+} from '../features/creator/HomeRoyalFan';
 import { audioService } from '../features/presentation';
 import { SettingsDialog } from '../features/settings/SettingsDialog';
 import { HowToPlayDialog } from '../features/tutorial/HowToPlayDialog';
@@ -25,60 +33,10 @@ import { usePwaStatus } from '../platform/pwaController';
 import { useReducedMotionPreference } from '../platform/useReducedMotion';
 import { useSettingsStore } from '../stores/settingsStore';
 
-interface HeroCardSpec {
-  id: string;
-  kind: 'face' | 'back';
-  rank?: 'A' | 'Q' | 'K' | 'J';
-  suit?: 'spades' | 'hearts' | 'clubs' | 'diamonds';
-  desktop: { x: number; y: number; rot: number; z: number };
-  mobile: { x: number; y: number; rot: number; z: number };
-}
-
-const ROYAL_FAN: readonly HeroCardSpec[] = [
-  {
-    id: 'hero-as',
-    kind: 'face',
-    rank: 'A',
-    suit: 'spades',
-    desktop: { x: -138, y: 24, rot: -26, z: 1 },
-    mobile: { x: -74, y: 14, rot: -24, z: 1 },
-  },
-  {
-    id: 'hero-qh',
-    kind: 'face',
-    rank: 'Q',
-    suit: 'hearts',
-    desktop: { x: -69, y: -4, rot: -12, z: 2 },
-    mobile: { x: -37, y: -2, rot: -11, z: 2 },
-  },
-  {
-    id: 'hero-kc',
-    kind: 'face',
-    rank: 'K',
-    suit: 'clubs',
-    desktop: { x: 0, y: -16, rot: 0, z: 3 },
-    mobile: { x: 0, y: -9, rot: 0, z: 3 },
-  },
-  {
-    id: 'hero-jd',
-    kind: 'face',
-    rank: 'J',
-    suit: 'diamonds',
-    desktop: { x: 69, y: -4, rot: 13, z: 4 },
-    mobile: { x: 37, y: -2, rot: 12, z: 4 },
-  },
-  {
-    id: 'hero-back',
-    kind: 'back',
-    desktop: { x: 134, y: 26, rot: 28, z: 5 },
-    mobile: { x: 72, y: 15, rot: 26, z: 5 },
-  },
-];
-
 /**
  * Screen 02 — Home (Version A+: AAA Cinematic Emerald Luxury).
  * - Preserves approved 52-card SVG artwork, universal card back, and semantic tokens.
- * - Animated royal 5-card fan reveal + subtle card hover lift (respects reduced motion).
+ * - Synchronized 5-card Royal Fan breathing + Secret 5th-Card Collector's Edition Easter Egg (easteregg.md).
  * - Micro-woven emerald felt atmosphere, sculpted metallic gold typography, specular-rim
  *   mode cards, working Quick-Join bar, and zero-overflow responsive layout.
  */
@@ -86,12 +44,85 @@ export function HomeScreen() {
   const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [overlayPhase, setOverlayPhase] = useState<CreatorOverlayPhase>('idle');
+  const [secretSource, setSecretSource] = useState<SecretCardSourceGeometry | null>(null);
+  const fanHandleRef = useRef<HomeRoyalFanHandle | null>(null);
+  const queuedCloseRef = useRef(false);
+  const returnFocusToEmblemRef = useRef(false);
+  const emblemRef = useRef<HTMLButtonElement | null>(null);
   const [quickCode, setQuickCode] = useState('');
-  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const pwa = usePwaStatus();
   const reducedMotion = useReducedMotionPreference();
   const soundEffects = useSettingsStore((s) => s.soundEffects);
   const setSoundEffects = useSettingsStore((s) => s.setSoundEffects);
+
+  const handleRevealSecret = useCallback(
+    (source: SecretCardSourceGeometry, fromEmblem = false) => {
+      if (overlayPhase !== 'idle') return;
+      queuedCloseRef.current = false;
+      returnFocusToEmblemRef.current = fromEmblem;
+      setSecretSource(source);
+      setOverlayPhase('opening');
+      audioService.play('flip', `creator-open-${Date.now()}`);
+    },
+    [overlayPhase],
+  );
+
+  const handleOpenCreatorFromEmblem = () => {
+    if (overlayPhase !== 'idle') return;
+    const measured = fanHandleRef.current?.measureSecretCard();
+    if (measured) {
+      handleRevealSecret(measured, true);
+    } else {
+      handleRevealSecret(
+        {
+          cx: window.innerWidth / 2,
+          cy: window.innerHeight / 2,
+          width: 110,
+          height: 154,
+          rotDeg: 26,
+        },
+        true,
+      );
+    }
+  };
+
+  const handleOpenComplete = useCallback(() => {
+    if (queuedCloseRef.current) {
+      queuedCloseRef.current = false;
+      setOverlayPhase('closing');
+      return;
+    }
+    setOverlayPhase((curr) => (curr === 'opening' ? 'open' : curr));
+  }, []);
+
+  const handleRequestClose = useCallback(() => {
+    setOverlayPhase((curr) => {
+      if (curr === 'open') return 'closing';
+      if (curr === 'opening') {
+        queuedCloseRef.current = true;
+      }
+      return curr;
+    });
+  }, []);
+
+  const handleCloseComplete = useCallback(() => {
+    queuedCloseRef.current = false;
+    setOverlayPhase('idle');
+    setSecretSource(null);
+    requestAnimationFrame(() => {
+      if (returnFocusToEmblemRef.current) {
+        emblemRef.current?.focus();
+      } else {
+        fanHandleRef.current?.focusTrigger();
+      }
+    });
+  }, []);
+
+  const handleRemeasureSource = useCallback(
+    () => fanHandleRef.current?.measureSecretCard() ?? null,
+    [],
+  );
 
   const handleQuickJoin = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -166,13 +197,21 @@ export function HomeScreen() {
       {/* Top Navigation Bar */}
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-0.5 py-1 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold/65 bg-gradient-to-b from-[#2A3B31] to-[#101A16] shadow-[0_4px_16px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,244,210,0.22)] sm:h-10 sm:w-10">
+          <button
+            ref={emblemRef}
+            type="button"
+            data-testid="home-spade-emblem"
+            aria-label="Creator profile — Jatin (@SwamiCodes)"
+            title="Meet the Creator — Jatin (@SwamiCodes)"
+            onClick={handleOpenCreatorFromEmblem}
+            className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gold/65 bg-gradient-to-b from-[#2A3B31] to-[#101A16] shadow-[0_4px_16px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,244,210,0.22)] transition-all duration-150 hover:border-gold-highlight hover:shadow-[0_0_16px_rgba(229,197,139,0.45)] active:scale-90 sm:h-10 sm:w-10"
+          >
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
               <path d={SUIT_PATHS.spades} fill="#EBD099" />
             </svg>
-          </div>
+          </button>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate whitespace-nowrap text-xs font-extrabold tracking-[0.2em] text-text-primary uppercase sm:text-base sm:tracking-[0.24em]">
+            <span className="truncate whitespace-nowrap text-[11px] font-extrabold tracking-[0.12em] text-text-primary uppercase sm:text-base sm:tracking-[0.24em]">
               Free Arena
             </span>
             <span className="hidden text-[9px] font-semibold tracking-[0.24em] text-gold/80 uppercase sm:block">
@@ -184,13 +223,14 @@ export function HomeScreen() {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
+            aria-label="How to Play"
             onClick={() => {
               setTutorialOpen(true);
             }}
-            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/35 bg-[#12201A]/80 px-3 py-1.5 text-xs font-semibold text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all hover:border-gold/75 hover:bg-surface-raised sm:min-h-[42px] sm:px-5 sm:text-sm"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-gold/35 bg-[#12201A]/80 text-xs font-semibold text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all hover:border-gold/75 hover:bg-surface-raised min-[440px]:h-auto min-[440px]:min-h-[36px] min-[440px]:w-auto min-[440px]:rounded-full min-[440px]:px-3 min-[440px]:py-1.5 sm:min-h-[42px] sm:px-5 sm:text-sm"
           >
-            <BookOpen className="h-3.5 w-3.5 text-gold sm:h-4 sm:w-4" aria-hidden="true" />
-            <span>How to Play</span>
+            <BookOpen className="h-4 w-4 text-gold sm:h-4 sm:w-4" aria-hidden="true" />
+            <span className="hidden min-[440px]:inline">How to Play</span>
           </button>
 
           <button
@@ -232,9 +272,9 @@ export function HomeScreen() {
       {/* Main Split Hero */}
       <main className="home-hero-grid relative z-10 mx-auto my-auto grid w-full max-w-6xl items-center gap-6 px-0.5 py-3 sm:px-3 lg:grid-cols-12 lg:gap-8 lg:py-4">
         {/* Left Column: Gold Badge + Sculpted Metallic BLUFF + Luxury Mode Cards + Quick Join */}
-        <div className="home-hero-left order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-6 lg:items-start lg:text-left">
+        <div className="home-hero-left order-2 flex w-full min-w-0 flex-col items-center text-center lg:order-1 lg:col-span-6 lg:items-start lg:text-left">
           {/* Solid Brushed Gold Pill Badge with specular top edge */}
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF3D1]/60 bg-gradient-to-r from-[#F0D69E] via-[#D9B675] to-[#C29A56] px-3.5 py-1 text-[10px] font-extrabold tracking-[0.13em] text-[#141F17] uppercase shadow-[0_6px_20px_rgba(214,183,123,0.32),inset_0_1px_0_rgba(255,255,255,0.5)] sm:px-4 sm:py-1.5 sm:text-[11px]">
+          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#FFF3D1]/60 bg-gradient-to-r from-[#F0D69E] via-[#D9B675] to-[#C29A56] px-2.5 py-1 text-[9.5px] font-extrabold tracking-[0.08em] text-[#141F17] uppercase shadow-[0_6px_20px_rgba(214,183,123,0.32),inset_0_1px_0_rgba(255,255,255,0.5)] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.13em]">
             <span>Classic Card Game</span>
             <span className="opacity-55">·</span>
             <span>2–8 Players</span>
@@ -388,161 +428,15 @@ export function HomeScreen() {
           </form>
         </div>
 
-        {/* Right Column: Grand 3D Mahogany-Emerald Oval Medallion + Interactive 5-Card Royal Fan */}
-        <div className="home-hero-right order-1 flex items-center justify-center lg:order-2 lg:col-span-6">
-          {/* Desktop / Large Composition */}
-          <div className="relative hidden h-[400px] w-[470px] items-center justify-center lg:flex">
-            {/* Warm golden halo behind royal cards */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-2 h-60 w-84 rounded-full bg-gold/18 blur-3xl"
-            />
-
-            {/* 3D Oval Mahogany & Emerald Felt Table Medallion with fine gold inlay */}
-            <div
-              aria-hidden="true"
-              className="absolute bottom-3 h-[214px] w-[438px] overflow-hidden rounded-[50%] border-[14px] border-[#4C2C1B] bg-[radial-gradient(ellipse_at_50%_32%,#287852_0%,#154B33_62%,#0C2F20_100%)] shadow-[inset_0_0_0_2.5px_rgba(235,204,144,0.82),inset_0_16px_42px_rgba(0,0,0,0.48),0_12px_0_#2B160C,0_34px_64px_rgba(0,0,0,0.82)]"
-            >
-              <div className="absolute inset-4 rounded-[50%] border border-dashed border-gold/25" />
-            </div>
-
-            {/* Interactive Fanned 5-Card Approved SVG Royal Hand (unchanged card artwork) */}
-            <motion.div
-              animate={reducedMotion ? undefined : { y: [0, -5, 0] }}
-              transition={
-                reducedMotion
-                  ? undefined
-                  : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }
-              }
-              className="relative -mt-16 flex h-[244px] w-[410px] items-center justify-center"
-            >
-              {ROYAL_FAN.map((item, idx) => {
-                const isHovered = hoveredCardId === item.id;
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial={
-                      reducedMotion
-                        ? {
-                          x: item.desktop.x,
-                          y: item.desktop.y,
-                          rotate: item.desktop.rot,
-                          opacity: 1,
-                        }
-                        : { x: 0, y: 36, rotate: 0, opacity: 0, scale: 0.88 }
-                    }
-                    animate={{
-                      x: item.desktop.x,
-                      y: isHovered ? item.desktop.y - 16 : item.desktop.y,
-                      rotate: item.desktop.rot,
-                      opacity: 1,
-                      scale: isHovered ? 1.04 : 1,
-                    }}
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : {
-                          type: 'spring',
-                          stiffness: 260,
-                          damping: 22,
-                          delay: hoveredCardId ? 0 : 0.08 + idx * 0.06,
-                        }
-                    }
-                    onMouseEnter={() => {
-                      setHoveredCardId(item.id);
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredCardId(null);
-                    }}
-                    style={{
-                      position: 'absolute',
-                      zIndex: isHovered ? 10 : item.desktop.z,
-                    }}
-                    className={`cursor-default rounded-[6%] transition-shadow duration-200 ${isHovered
-                      ? 'drop-shadow-[0_22px_30px_rgba(0,0,0,0.75)] ring-2 ring-gold-highlight/70'
-                      : 'drop-shadow-[0_16px_26px_rgba(0,0,0,0.68)]'
-                      }`}
-                  >
-                    {item.kind === 'face' && item.rank && item.suit ? (
-                      <PlayingCard
-                        card={{ id: item.id, rank: item.rank, suit: item.suit }}
-                        study={APPROVED_TYPOGRAPHY_STUDY}
-                        width={126}
-                        interactive={false}
-                      />
-                    ) : (
-                      <CardBack width={126} label="" />
-                    )}
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </div>
-
-          {/* Mobile & Tablet Compact Composition */}
-          <div className="relative flex h-[178px] w-[284px] items-center justify-center sm:h-[208px] sm:w-[324px] lg:hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1 h-28 w-48 rounded-full bg-gold/18 blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute bottom-1 h-[104px] w-[262px] overflow-hidden rounded-[50%] border-[8px] border-[#4C2C1B] bg-[radial-gradient(ellipse_at_50%_32%,#287852_0%,#154B33_62%,#0C2F20_100%)] shadow-[inset_0_0_0_2px_rgba(235,204,144,0.78),inset_0_8px_22px_rgba(0,0,0,0.48),0_6px_0_#2B160C,0_18px_32px_rgba(0,0,0,0.72)] sm:h-[120px] sm:w-[300px]"
-            >
-              <div className="absolute inset-2.5 rounded-[50%] border border-dashed border-gold/25" />
-            </div>
-            <div className="relative -mt-7 flex h-[134px] w-[244px] items-center justify-center">
-              {ROYAL_FAN.map((item, idx) => (
-                <motion.div
-                  key={item.id}
-                  initial={
-                    reducedMotion
-                      ? {
-                        x: item.mobile.x,
-                        y: item.mobile.y,
-                        rotate: item.mobile.rot,
-                        opacity: 1,
-                      }
-                      : { x: 0, y: 20, rotate: 0, opacity: 0, scale: 0.9 }
-                  }
-                  animate={{
-                    x: item.mobile.x,
-                    y: item.mobile.y,
-                    rotate: item.mobile.rot,
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  transition={
-                    reducedMotion
-                      ? { duration: 0 }
-                      : {
-                        type: 'spring',
-                        stiffness: 260,
-                        damping: 22,
-                        delay: 0.05 + idx * 0.05,
-                      }
-                  }
-                  style={{
-                    position: 'absolute',
-                    zIndex: item.mobile.z,
-                  }}
-                  className="drop-shadow-[0_10px_18px_rgba(0,0,0,0.62)]"
-                >
-                  {item.kind === 'face' && item.rank && item.suit ? (
-                    <PlayingCard
-                      card={{ id: item.id, rank: item.rank, suit: item.suit }}
-                      study={APPROVED_TYPOGRAPHY_STUDY}
-                      width={70}
-                      interactive={false}
-                    />
-                  ) : (
-                    <CardBack width={70} label="" />
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Right Column: Grand 3D Mahogany-Emerald Oval Medallion + 5-Card Royal Fan (easteregg.md) */}
+        <HomeRoyalFan
+          fanHandleRef={fanHandleRef}
+          reducedMotion={reducedMotion}
+          overlayActive={overlayPhase !== 'idle'}
+          onRevealSecret={(src) => {
+            handleRevealSecret(src, false);
+          }}
+        />
       </main>
 
       {/* Clean Minimal Bottom Trust Strip with Subtle Gold Icons */}
@@ -598,6 +492,15 @@ export function HomeScreen() {
         onClose={() => {
           setTutorialOpen(false);
         }}
+      />
+      <CreatorCardOverlay
+        phase={overlayPhase}
+        sourceGeometry={secretSource}
+        reducedMotion={reducedMotion}
+        onRemeasureSource={handleRemeasureSource}
+        onOpenComplete={handleOpenComplete}
+        onRequestClose={handleRequestClose}
+        onCloseComplete={handleCloseComplete}
       />
     </div>
   );

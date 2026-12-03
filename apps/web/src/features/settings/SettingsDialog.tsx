@@ -3,6 +3,7 @@ import { Music, Smartphone, Sparkles, Volume2 } from 'lucide-react';
 import { detectPlatformCapabilities } from '../../platform/viewport';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { GameButton, ModalSheet } from '../../components/ui';
+import { CREATOR_LINKS } from '../creator/creatorLinks';
 
 export interface SettingsDialogProps {
   open: boolean;
@@ -133,6 +134,33 @@ export function SettingsDialog({ open, onClose, inMatch = false }: SettingsDialo
           checked={reducedMotion}
           onChange={setReducedMotion}
         />
+
+        {/* Subtle Creator Signature Footer */}
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-gold/15 pt-3 text-[11px] text-text-muted">
+          <span>♠ Crafted by {CREATOR_LINKS.name}</span>
+          <span aria-hidden="true" className="opacity-45">
+            ·
+          </span>
+          <a
+            href={CREATOR_LINKS.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-gold/85 underline-offset-2 transition-colors hover:text-gold-highlight hover:underline"
+          >
+            Portfolio ↗
+          </a>
+          <span aria-hidden="true" className="opacity-45">
+            ·
+          </span>
+          <a
+            href={CREATOR_LINKS.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-gold/85 underline-offset-2 transition-colors hover:text-gold-highlight hover:underline"
+          >
+            {CREATOR_LINKS.handle} ↗
+          </a>
+        </div>
       </div>
     </ModalSheet>
   );

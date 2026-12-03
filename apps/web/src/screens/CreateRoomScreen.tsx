@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, PlusCircle } from 'lucide-react';
 import { getDefaultDeckCount, type DeckCount } from '@free-arena/contracts';
@@ -25,6 +25,11 @@ export function CreateRoomScreen() {
   const [deckManuallySet, setDeckManuallySet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Pre-warm socket while host picks room settings so Create Room resolves instantly
+  useEffect(() => {
+    onlineSession.warmupConnection();
+  }, []);
 
   const handlePlayerCountChange = (next: number) => {
     setMaxPlayers(next);

@@ -116,6 +116,180 @@ body.arena-scroll-locked {
   animation: modal-enter var(--duration-dialog) var(--ease-out) both;
 }
 
+@keyframes timer-critical-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.88;
+  }
+}
+
+.animate-timer-critical {
+  animation: timer-critical-pulse 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-timer-critical {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion='true'] .animate-timer-critical {
+  animation: none;
+}
+
+/* ==========================================================================
+   Royal Fan Breathing, 5th-Card Glint & Collector Creator Card (easteregg.md)
+   ========================================================================== */
+@keyframes royal-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(0, var(--lift, -6px), 0) rotateZ(var(--sway, 0deg))
+      scale(var(--breathe-scale, 1));
+  }
+}
+
+.fan-card-motion {
+  animation: royal-breathe var(--period, 6400ms) cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  animation-delay: var(--phase, 0ms);
+  will-change: transform;
+}
+
+.fan-paused .fan-card-motion {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+@keyframes foil-hint-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-45%, -35%, 0) rotate(28deg);
+  }
+  35% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(55%, 35%, 0) rotate(28deg);
+  }
+}
+
+.foil-hint-active {
+  animation: foil-hint-sweep 650ms ease-in-out forwards;
+}
+
+@keyframes reveal-foil-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, -15%, 0) rotate(22deg);
+  }
+  40% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(130%, 15%, 0) rotate(22deg);
+  }
+}
+
+.reveal-foil-active {
+  animation: reveal-foil-sweep 260ms ease-in-out 540ms both;
+}
+
+/* 3D card stage & backface preservation (easteregg.md §8) */
+.creator-card-stage {
+  perspective: 1200px;
+}
+
+.creator-card-flipper {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.creator-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0.1px);
+}
+
+.creator-card-front {
+  transform: rotateY(180deg) translateZ(0.1px);
+}
+
+/* Container-query 5:7 Collector Card sizing (easteregg.md §4) */
+.creator-card {
+  --available-width: calc(
+    100dvw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+  );
+  --available-height: calc(
+    100dvh - 54px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  width: min(
+    var(--target-width, 360px),
+    var(--available-width),
+    calc(var(--available-height) * 5 / 7)
+  );
+  aspect-ratio: 5 / 7;
+  container-type: inline-size;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .creator-card {
+    --target-width: clamp(260px, calc(100dvw - 60px), 330px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .creator-card {
+    --available-width: calc(
+      100dvw - 112px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+    --available-height: calc(
+      100dvh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+    --target-width: clamp(180px, calc(100dvh * 0.6154), 260px);
+  }
+}
+
+/* Desktop hover lift strictly on hover-capable pointers (all 5 royal fan cards + secret tilt) */
+@media (hover: hover) and (pointer: fine) {
+  .royal-card-hover-wrap:hover .royal-card-hover-layer {
+    transform: translate3d(0, -14px, 0) scale(1.04);
+  }
+
+  .secret-card-trigger:hover .secret-card-hover-layer {
+    transform: translate3d(0, -14px, 0) rotateZ(1deg) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-card-motion,
+  .foil-hint-active,
+  .reveal-foil-active {
+    animation: none !important;
+  }
+}
+
+:root[data-reduced-motion='true'] .fan-card-motion,
+:root[data-reduced-motion='true'] .foil-hint-active,
+:root[data-reduced-motion='true'] .reveal-foil-active {
+  animation: none !important;
+}
+
 /* Subtle custom dark emerald scrollbars */
 *::-webkit-scrollbar {
   width: 6px;

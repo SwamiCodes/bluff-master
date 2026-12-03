@@ -45,8 +45,19 @@ export type TransientEffect =
       kind: 'pass_badge';
       actorId: string;
       actorName: string;
+      isLocal?: boolean;
       point: Point2D;
       isAuto?: boolean;
+      startedAt: number;
+      durationMs: number;
+    }
+  | {
+      id: string;
+      kind: 'table_announcement';
+      headline: string;
+      subtext?: string;
+      tone: 'gold' | 'pass' | 'warning' | 'danger' | 'info';
+      center: Point2D;
       startedAt: number;
       durationMs: number;
     }
@@ -276,20 +287,41 @@ export class PresentationCoordinator {
       case 'PASS_ACCEPTED':
       case 'AUTO_ACTION_ACCEPTED': {
         const actorId = event.actorId ?? ctx.localPlayerId;
+        const isLocal = actorId === ctx.localPlayerId;
         const seat = ctx.seatOrder.find((s) => s.id === actorId);
-        const point =
-          actorId === ctx.localPlayerId
-            ? { x: ctx.localHand.x, y: ctx.localHand.y - 46 }
-            : (ctx.seats[actorId] ?? ctx.centerPile);
+        const actorName = seat?.name ?? 'Player';
+        const isAuto = event.type === 'AUTO_ACTION_ACCEPTED';
+        const point = isLocal
+          ? { x: ctx.localHand.x, y: Math.max(72, ctx.localHand.y - 54) }
+          : (ctx.seats[actorId] ?? ctx.centerPile);
         this.scheduleEffect({
           id: this.nextId('pass'),
           kind: 'pass_badge',
           actorId,
-          actorName: seat?.name ?? 'Player',
+          actorName,
+          isLocal,
           point,
-          isAuto: event.type === 'AUTO_ACTION_ACCEPTED',
+          isAuto,
           startedAt: Date.now(),
-          durationMs: dur(MOTION_DURATIONS.passFeedback + 450),
+          durationMs: dur(3_000),
+        });
+        const announcementY =
+          ctx.centerPile.y < 180 ? ctx.centerPile.y : Math.max(66, ctx.centerPile.y - 82);
+        this.scheduleEffect({
+          id: this.nextId('announce'),
+          kind: 'table_announcement',
+          headline: isAuto
+            ? "TIME'S UP!"
+            : isLocal
+              ? 'YOU PASSED'
+              : `${actorName.toUpperCase()} PASSED`,
+          subtext: isAuto
+            ? (event.summary ?? `${actorName} timed out`)
+            : "Next player's turn",
+          tone: isAuto ? 'warning' : 'pass',
+          center: { x: ctx.centerPile.x, y: announcementY },
+          startedAt: Date.now(),
+          durationMs: dur(3_000),
         });
         break;
       }
@@ -302,9 +334,9 @@ export class PresentationCoordinator {
           kind: 'bluff_called',
           challengerName: challenger?.name ?? 'Player',
           claimantName: claimant?.name ?? 'Player',
-          center: { x: ctx.centerPile.x, y: Math.max(46, ctx.centerPile.y - 68) },
+          center: { x: ctx.centerPile.x, y: Math.max(54, ctx.centerPile.y - 78) },
           startedAt: Date.now(),
-          durationMs: dur(380),
+          durationMs: dur(650),
         });
         break;
       }
@@ -372,6 +404,16 @@ export class PresentationCoordinator {
           fromPoint: ctx.centerPile,
           startedAt: Date.now(),
           durationMs: dur(MOTION_DURATIONS.allPassDiscard),
+        });
+        this.scheduleEffect({
+          id: this.nextId('announce'),
+          kind: 'table_announcement',
+          headline: 'ALL PASSED!',
+          subtext: 'Pile discarded',
+          tone: 'gold',
+          center: { x: ctx.centerPile.x, y: Math.max(58, ctx.centerPile.y - 82) },
+          startedAt: Date.now(),
+          durationMs: dur(3_000),
         });
         break;
       }
@@ -455,8 +497,13 @@ export class PresentationCoordinator {
   }
 
   private scheduleEffect(effect: TransientEffect): void {
-    // Replace any existing singleton effect of the same kind (e.g. countdown or shuffle)
-    if (effect.kind === 'countdown' || effect.kind === 'shuffle' || effect.kind === 'deal') {
+    // Replace any existing singleton effect of the same kind (e.g. countdown, shuffle, deal, announcement)
+    if (
+      effect.kind === 'countdown' ||
+      effect.kind === 'shuffle' ||
+      effect.kind === 'deal' ||
+      effect.kind === 'table_announcement'
+    ) {
       for (const [existingId, existing] of this.activeEffects.entries()) {
         if (existing.kind === effect.kind) {
           const timer = this.timers.get(existingId);

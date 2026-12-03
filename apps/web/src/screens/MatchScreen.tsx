@@ -177,8 +177,13 @@ export function MatchScreen() {
     });
 
     const unsubView = onlineSession.subscribeView((next) => {
+      const prevVersion = viewRef.current?.stateVersion;
       setView(next);
       pruneSelection(next);
+      // Never let a delayed/lost mobile socket ACK freeze buttons once the server state has advanced
+      if (prevVersion !== undefined && next.stateVersion > prevVersion) {
+        setPending(false);
+      }
     });
 
     const unsubEvents = onlineSession.subscribeEvents((event: PresentationEvent) => {
@@ -205,6 +210,8 @@ export function MatchScreen() {
       offlineAdapter.startLivePlay();
     }
   }, [introStage, offlineAdapter]);
+
+  const hasView = view !== null;
 
   // Continuous Game Start Cinematic Sequence: Countdown (3s per ANIMATIONS.md §3) -> Shuffle -> Deal -> Live
   useEffect(() => {
@@ -262,7 +269,7 @@ export function MatchScreen() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [introStage, reducedMotion, coordinator, measureAnchors, mode, view !== null]);
+  }, [introStage, reducedMotion, coordinator, measureAnchors, mode, hasView]);
 
   const handleToggleCard = (cardId: string) => {
     if (introStage !== 'live' || !view) return;

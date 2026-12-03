@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, LogIn } from 'lucide-react';
 import { PortraitShell } from '../components/layout/ResponsiveShell';
@@ -27,6 +27,11 @@ export function JoinRoomScreen() {
   const [nickname, setNickname] = useState(storedNickname);
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+
+  // Pre-warm socket while user enters code/nickname so Join Room resolves instantly
+  useEffect(() => {
+    onlineSession.warmupConnection();
+  }, []);
 
   const handleSubmit = (event: SyntheticEvent) => {
     event.preventDefault();

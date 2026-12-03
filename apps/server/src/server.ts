@@ -85,6 +85,8 @@ export function createBluffServer(options?: BluffServerOptions): BluffServerInst
   const httpServer = http.createServer(app);
   const io = new SocketIOServer(httpServer, {
     maxHttpBufferSize: 16 * 1024, // 16 KiB payload limit
+    pingInterval: 10_000, // Keep mobile Wi-Fi/NAT sockets alive and detect drops fast
+    pingTimeout: 8_000,
     cors: {
       origin: (origin, cb) => {
         if (isOriginPermitted(origin)) {

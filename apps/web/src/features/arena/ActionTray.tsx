@@ -58,7 +58,7 @@ export function ActionTray({
     return (
       <div
         data-testid="action-tray"
-        className="flex items-center justify-center rounded-[var(--radius-panel)] border border-border-subtle bg-surface/85 px-3 py-2 text-xs font-semibold text-text-secondary"
+        className="flex items-center justify-center rounded-[var(--radius-panel)] border border-[#365440] bg-[#0B2117]/90 px-3 py-2 text-xs font-semibold text-[#A9BCB0]"
         style={isInline ? undefined : { width: `${width}px` }}
       >
         Match ended
@@ -73,7 +73,7 @@ export function ActionTray({
     return (
       <div
         data-testid="action-tray"
-        className="flex items-center justify-center rounded-[var(--radius-panel)] border border-border-subtle bg-surface/85 px-3 py-2 text-center text-xs font-medium text-text-secondary"
+        className="flex items-center justify-center rounded-[var(--radius-panel)] border border-[#365440] bg-[#0B2117]/90 px-3 py-2 text-center text-xs font-medium text-[#A9BCB0]"
         style={isInline ? undefined : { width: `${width}px` }}
       >
         {activeActorName ? `Waiting for ${activeActorName}…` : 'Waiting…'}

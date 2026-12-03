@@ -37,6 +37,7 @@ export interface ArenaLayoutSolution {
   stageHeight: number;
   actionTrayPlacement: ActionTrayPlacement;
   actionTrayWidth: number;
+  localHudWidth: number;
   seatCompact: boolean;
   /** Hybrid opponent seat placements in cyclic clockwise order (P2..PN) */
   opponentSeats: SeatPlacement[];
@@ -230,10 +231,17 @@ export function solveArenaLayout(
           : 108
       : arenaWidth;
 
-  const utilityWidth = actionTrayPlacement === 'side' && arenaWidth >= 700 ? 74 : 0;
+  const localHudWidth =
+    actionTrayPlacement === 'side'
+      ? tier === 'spacious'
+        ? 106
+        : arenaWidth >= 740
+          ? 92
+          : 76
+      : 0;
   const fanAvailableWidth =
     actionTrayPlacement === 'side'
-      ? Math.max(220, arenaWidth - actionTrayWidth - utilityWidth - 14)
+      ? Math.max(220, arenaWidth - actionTrayWidth - localHudWidth - 16)
       : Math.max(240, arenaWidth - 12);
 
   const fan = solveFanGeometry(handCount, fanAvailableWidth, arenaHeight, tier);
@@ -285,6 +293,7 @@ export function solveArenaLayout(
     stageHeight,
     actionTrayPlacement,
     actionTrayWidth,
+    localHudWidth,
     seatCompact,
     opponentSeats,
     ovalInsetX,
