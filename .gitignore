@@ -12,3 +12,18 @@ coverage/
 Thumbs.db
 playwright-report/
 test-results/
+
+# Internal design specs & working notes (kept locally only)
+/ANIMATIONS.md
+/CARD-DESIGN.md
+/DESIGN-SYSTEM.md
+/GAME-RULES.md
+/MASTER.md
+/New_Game_rules.md
+/PROJECT.md
+/RESPONSIVE.md
+/TECH-STACK.md
+/UI-UX.md
+/WIREFRAMES.md
+/tableUI.md
+/easteregg.md
