@@ -5,26 +5,28 @@
 **A luxury emerald-and-gold real-time multiplayer & offline PWA Bluff card game — zero login, zero ads, instant private rooms.**
 
 [![Play Live](https://img.shields.io/badge/Play%20Live-playbluffmaster.vercel.app-1B5E42?style=for-the-badge&logo=vercel&logoColor=F0D69E)](https://playbluffmaster.vercel.app/)
+[![Backend Health](https://img.shields.io/badge/Multiplayer%20API-Render%20Singapore-0B2118?style=for-the-badge&logo=render&logoColor=D6B77B)](https://bluff-master-dss3.onrender.com/health)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-010101?style=for-the-badge&logo=socketdotio&logoColor=white)](https://socket.io/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-D6B77B?style=for-the-badge&logo=pwa&logoColor=0B1412)](https://playbluffmaster.vercel.app/)
+[![MIT License](https://img.shields.io/badge/License-MIT-A0804A?style=for-the-badge)](LICENSE)
 
-[🎮 **Play Live Now**](https://playbluffmaster.vercel.app/) · [👨‍💻 **Creator Portfolio**](https://jatindev-portfolio.vercel.app/)
+[🎮 **Play Now**](https://playbluffmaster.vercel.app/) · [⚡ **Live Server Health**](https://bluff-master-dss3.onrender.com/health) · [👨‍💻 **Creator Portfolio**](https://jatindev-portfolio.vercel.app/)
 
 </div>
 
 ---
 
-## Live Demo
+## Live Links & Testing
 
-| Mode | Access | Details |
+| Environment | URL | Notes |
 | :--- | :--- | :--- |
-| **Live Web App** | **https://playbluffmaster.vercel.app/** | Play immediately on phone, tablet, or desktop — no login or signup required |
-| **Private Multiplayer** | Built-in (`2–8` players) | Create a private room, share the 6-character code or QR, and play in real time |
-| **Offline Mode (PWA)** | Installable from browser | After one visit, **Play vs CPU** (Easy / Medium / Hard) works completely offline |
+| **Live Frontend (Vercel)** | **https://playbluffmaster.vercel.app/** | Play immediately on phone, tablet, or desktop — no login required |
+| **Multiplayer Backend (Render)** | **https://bluff-master-dss3.onrender.com/health** | Authoritative Socket.IO server hosted in Singapore for low-latency play |
+| **Offline Mode (PWA)** | Installable from browser | After one visit, **Play vs CPU** works completely offline via Workbox |
 
-> **Note:** Online multiplayer runs on a dedicated real-time Socket.IO server (hosted on Render's free tier). After 15 minutes of inactivity, the first room creation may take ~15–30 seconds while the server wakes up; **Offline CPU mode** always launches instantly.
+> **Note on Render Free Tier:** The backend runs on Render's free tier and sleeps after 15 minutes of inactivity. The first online room creation after an idle period may take ~15–30 seconds while the server wakes up; **Offline CPU mode** always launches instantly.
 
 ---
 
@@ -126,8 +128,8 @@ npm run build       # Full production + Workbox PWA build
 
 ## Deployment Architecture
 
-1. **Backend (Render):** Deployed via [render.yaml](render.yaml) as a single-instance Node.js web service (`NODE_ENV=production`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS=https://<your-vercel-domain>`, health check at `/health`).
-2. **Frontend (Vercel):** Root Directory set to `apps/web` using [apps/web/vercel.json](apps/web/vercel.json) with `VITE_SERVER_URL=https://<your-render-service>.onrender.com`.
+1. **Backend (Render):** Deployed via [render.yaml](render.yaml) as a single-instance Node.js web service (`NODE_ENV=production`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS=https://playbluffmaster.vercel.app`, health check at `/health`).
+2. **Frontend (Vercel):** Root Directory set to `apps/web` using [apps/web/vercel.json](apps/web/vercel.json) with `VITE_SERVER_URL=https://bluff-master-dss3.onrender.com`.
 
 ---
 
@@ -138,3 +140,10 @@ Built by **Jatin** (`@SwamiCodes`) — *The House Dealer*
 - 🌐 **Portfolio:** https://jatindev-portfolio.vercel.app/
 - 🐙 **GitHub:** https://github.com/SwamiCodes
 - 🎮 **Live Game:** https://playbluffmaster.vercel.app/
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+Copyright © 2026 **Jatin (`@SwamiCodes`)**.
