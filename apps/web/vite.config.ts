@@ -11,10 +11,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'Bluff Master — Free Online Bluff Card Game',
+        name: 'Bluff Master – Play Bluff Card Game Online for Free',
         short_name: 'Bluff Master',
         description:
-          'Play classic Bluff online with friends in private 2–8 player rooms or offline vs smart CPU opponents. 100% free, no login required.',
+          'Play Bluff Master with friends in private rooms for 2–8 players or challenge offline CPU opponents. Free to play. No login required.',
         theme_color: '#0b1412',
         background_color: '#0b1412',
         display: 'standalone',

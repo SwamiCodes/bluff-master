@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /lobby
+Disallow: /play
+Disallow: /join
+Disallow: /create
 
 Sitemap: https://playbluffmaster.vercel.app/sitemap.xml
