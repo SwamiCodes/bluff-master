@@ -289,13 +289,16 @@ export function HomeScreen() {
               className="pointer-events-none absolute -inset-x-6 -inset-y-2 rounded-full bg-gold/12 blur-2xl"
             />
             <h1
-              className="home-hero-title relative bg-gradient-to-b from-[#FFF9E6] via-[#E9C98E] to-[#9F7536] bg-clip-text text-6xl leading-[0.94] font-black tracking-[0.1em] text-transparent uppercase sm:text-7xl lg:text-[90px]"
+              className="home-hero-title relative bg-[linear-gradient(180deg,#FFF9E8_0%,#EBC98B_56%,#B0843F_100%)] bg-clip-text text-[clamp(2.55rem,11.5vw,3.75rem)] leading-[1.02] font-black tracking-[0.05em] text-transparent uppercase sm:text-[clamp(3.25rem,7.5vw,4.35rem)] lg:text-[clamp(3.6rem,5.1vw,4.65rem)]"
               style={{
-                fontFamily: 'var(--font-display)',
-                filter: 'drop-shadow(0 8px 20px rgba(0, 0, 0, 0.78))',
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                filter: 'drop-shadow(0 8px 22px rgba(0, 0, 0, 0.75))',
               }}
             >
               Bluff
+              <br className="home-hero-break" /> Master
             </h1>
           </div>
 

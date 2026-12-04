@@ -328,8 +328,12 @@ body.arena-scroll-locked {
     order: 2 !important;
   }
   .home-hero-title {
-    font-size: 2.6rem !important;
-    margin-top: 0.35rem !important;
+    font-size: 2rem !important;
+    line-height: 1.02 !important;
+    margin-top: 0.25rem !important;
+  }
+  .home-hero-break {
+    display: none !important;
   }
   .home-hero-subtitle,
   .home-hero-divider {
