@@ -26,12 +26,29 @@ describe('M3 — Complete Interactive UI/UX Prototype', () => {
     expect(screen.getByRole('button', { name: /Play with Friends/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Play vs CPU/i })).toBeInTheDocument();
 
-    // Open How to Play and step forward
+    // Open How to Play and step through all 5 illustrated steps
     await user.click(screen.getByRole('button', { name: /How to Play/i }));
     expect(screen.getByRole('dialog', { name: /How to Play Bluff/i })).toBeInTheDocument();
     expect(screen.getByText(/1\. Goal of Bluff/i)).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Next/i }));
     expect(screen.getByText(/2\. Opening & Fixed Rank/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText(/3\. Playing & Passing/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText(/4\. Calling Bluff/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText(/5\. Final Claim & Winning/i)).toBeInTheDocument();
+
+    // Jump directly back to step 2 via pagination tab and close from step 5
+    await user.click(screen.getByRole('tab', { name: /Step 2: Opening/i }));
+    expect(screen.getByText(/2\. Opening & Fixed Rank/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Step 5: Winning/i }));
+    await user.click(screen.getByRole('button', { name: /Got it/i }));
+    expect(screen.queryByRole('dialog', { name: /How to Play Bluff/i })).not.toBeInTheDocument();
   }, 15_000);
 
   it('validates CPU setup nickname and Join Room error states (FULL00 / GONE00 / prefill)', async () => {
