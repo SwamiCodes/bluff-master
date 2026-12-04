@@ -238,7 +238,7 @@ export function HomeRoyalFan({
 
   const focusTrigger = useCallback(() => {
     const active = getActiveTrigger();
-    active?.button.focus();
+    active?.button.focus({ preventScroll: true });
   }, [getActiveTrigger]);
 
   useImperativeHandle(

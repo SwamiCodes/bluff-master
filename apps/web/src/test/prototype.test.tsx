@@ -139,12 +139,14 @@ describe('M3 — Complete Interactive UI/UX Prototype', () => {
     expect(overlay).toHaveAttribute('aria-modal', 'true');
     expect(fan).toHaveAttribute('data-fan-paused', 'true');
 
-    // Verify exact Collector's Edition content & secure links
+    // Verify exact Royal Emerald Creator Edition content & secure links
+    expect(overlay).toHaveTextContent(/COLLECTOR'S EDITION/i);
     expect(overlay).toHaveTextContent(/JATIN/i);
     expect(overlay).toHaveTextContent(/@SwamiCodes/);
     expect(overlay).toHaveTextContent(/THE HOUSE DEALER/i);
     expect(overlay).toHaveTextContent(/At This Table,/i);
     expect(overlay).toHaveTextContent(/Bluffing Is Legal\./i);
+    expect(overlay).toHaveTextContent(/CREATOR SERIES · 01/i);
 
     const portfolioLink = screen.getByTestId('creator-link-portfolio');
     const githubLink = screen.getByTestId('creator-link-github');
@@ -164,6 +166,48 @@ describe('M3 — Complete Interactive UI/UX Prototype', () => {
     );
     await user.click(screen.getByTestId('creator-card-front'));
     expect(screen.getByTestId('creator-card-overlay')).toBeInTheDocument();
+    // Jatin's Creator Card omits download button; permanent Explore the Collection label + active dot 0
+    expect(screen.queryByTestId('creator-card-download')).not.toBeInTheDocument();
+    expect(screen.getByTestId('collector-nav-label')).toHaveTextContent('Explore the Collection');
+    expect(screen.getByTestId('collector-dot-0')).toHaveAttribute('data-active', 'true');
+
+    const switchAndSettle = async (expectedId: string, expectedDotIdx: number) => {
+      await user.click(screen.getByTestId('collector-deck-next'));
+      await waitFor(
+        () => {
+          expect(screen.getByTestId('creator-card-overlay')).toHaveAttribute(
+            'data-overlay-phase',
+            'open',
+          );
+          expect(screen.getByTestId('creator-card-front')).toHaveAttribute(
+            'data-collector-card',
+            expectedId,
+          );
+        },
+        { timeout: 2_000 },
+      );
+      expect(screen.getByTestId('collector-nav-label')).toHaveTextContent('Explore the Collection');
+      expect(screen.getByTestId(`collector-dot-${expectedDotIdx}`)).toHaveAttribute(
+        'data-active',
+        'true',
+      );
+    };
+
+    // Card 02: Kartik (download button visible + QR pointing to playbluffmaster.vercel.app)
+    await switchAndSettle('kartik', 1);
+    expect(screen.getByTestId('creator-card-download')).toBeEnabled();
+    expect(screen.getByTestId('creator-card-front')).toHaveTextContent(/HOUSE SERIES · 02/i);
+    expect(screen.getByTestId('creator-card-qr').querySelector('a')).toHaveAttribute(
+      'href',
+      'https://playbluffmaster.vercel.app/',
+    );
+
+    // Cards 03 -> 06 in exact collection order (Mitesh, Pranav, Prateek, Rajat)
+    await switchAndSettle('mitesh', 2);
+    await switchAndSettle('pranav', 3);
+    await switchAndSettle('prateek', 4);
+    await switchAndSettle('rajat', 5);
+    expect(screen.getByTestId('creator-card-front')).toHaveTextContent(/HOUSE SERIES · 06/i);
 
     // Close via Close button -> completes 620ms return & resumes fan breathing
     await user.click(screen.getByTestId('creator-card-close'));

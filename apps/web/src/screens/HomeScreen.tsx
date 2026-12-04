@@ -112,7 +112,7 @@ export function HomeScreen() {
     setSecretSource(null);
     requestAnimationFrame(() => {
       if (returnFocusToEmblemRef.current) {
-        emblemRef.current?.focus();
+        emblemRef.current?.focus({ preventScroll: true });
       } else {
         fanHandleRef.current?.focusTrigger();
       }

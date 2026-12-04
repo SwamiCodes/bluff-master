@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
         name: 'Bluff Master — Free Online Bluff Card Game',
@@ -47,6 +47,7 @@ export default defineConfig({
           /^\/robots\.txt/,
           /^\/sitemap\.xml/,
         ],
+        skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
       },
