@@ -25,6 +25,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!assets/|icons/|sw\\.js|workbox-.*\\.js|registerSW\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|og-preview\\.png|google[a-zA-Z0-9]+\\.html).*)", "destination": "/index.html" }
+    { "source": "/rules", "destination": "/rules.html" },
+    { "source": "/((?!assets/|icons/|sw\\.js|workbox-.*\\.js|registerSW\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|rules\\.html|og-preview\\.png|google[a-zA-Z0-9]+\\.html).*)", "destination": "/index.html" }
   ]
 }

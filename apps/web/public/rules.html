@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1412" />
+    <meta name="application-name" content="Bluff Master" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://playbluffmaster.vercel.app/rules" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+    <title>How to Play Bluff Card Game (Cheat / I Doubt It) — Official Rules | Bluff Master</title>
+    <meta
+      name="description"
+      content="Learn how to play the classic Bluff card game (also called Cheat or I Doubt It) in 2 minutes. Complete rules for 2–8 players, Calling Bluff, winning strategies, and free online play."
+    />
+    <meta
+      name="keywords"
+      content="how to play bluff card game, bluff card game rules, cheat card game rules, I doubt it rules, bluff game 2 to 8 players, play bluff online free, Bluff Master"
+    />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bluff Master" />
+    <meta property="og:url" content="https://playbluffmaster.vercel.app/rules" />
+    <meta
+      property="og:title"
+      content="How to Play Bluff Card Game — Official Rules & Guide | Bluff Master"
+    />
+    <meta
+      property="og:description"
+      content="Complete 2-minute guide to playing Bluff (Cheat / I Doubt It) online with 2–8 friends or offline vs CPU — free and no login required."
+    />
+    <meta property="og:image" content="https://playbluffmaster.vercel.app/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://playbluffmaster.vercel.app/#website",
+            "url": "https://playbluffmaster.vercel.app/",
+            "name": "Bluff Master",
+            "alternateName": ["Play Bluff Master", "Bluff Master Card Game"]
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Play the Bluff Card Game",
+            "description": "Step-by-step official rules for playing Bluff (Cheat / I Doubt It) online with 2 to 8 players in Bluff Master.",
+            "totalTime": "PT2M",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "name": "Deal Cards Evenly",
+                "text": "For 2–4 players, 1 standard 52-card deck is dealt evenly face-down (max 4 cards per play). For 5–8 players, 2 decks (104 cards) are used (max 8 cards per play)."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Open a Round and Lock the Rank",
+                "text": "The opening player places 1 or more cards face-down and declares any rank (Ace through King). Bluffing is legal. That rank stays locked for the entire round."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Play, Pass, or Call Bluff",
+                "text": "Each next player may add face-down cards claiming the locked rank, Pass safely to transfer challenge rights, or Call Bluff on the latest played batch. If everyone else passes, the pile clears face-down."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Resolve a Bluff Call",
+                "text": "Only the latest batch flips face-up. If any card differs from the declared rank (Bluff Caught), the claimant collects the entire pile and the challenger opens next. If every card matches (True Claim), the challenger takes the pile and the claimant opens next."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Survive the Final Claim Window to Win",
+                "text": "Emptying your hand starts a 30-second challenge window for the next eligible player. If they Pass, time out, or challenge a truthful final play, you win the match."
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #0b1412;
+        --panel: #12211b;
+        --felt: #164b35;
+        --gold: #d6b77b;
+        --gold-bright: #f0d69e;
+        --text: #f5f0e6;
+        --muted: #b8c6be;
+        --border: rgba(214, 183, 123, 0.28);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at top, rgba(31, 106, 71, 0.32), transparent 58%),
+          var(--bg);
+        line-height: 1.65;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--gold-bright);
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #e5c58b 0%, #c29752 100%);
+        color: #101d17;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .cta:hover {
+        filter: brightness(1.06);
+      }
+      h1 {
+        margin: 28px 0 12px;
+        font-size: clamp(1.85rem, 4vw, 2.5rem);
+        line-height: 1.2;
+        color: var(--gold-bright);
+      }
+      .lead {
+        margin: 0 0 28px;
+        font-size: 1.05rem;
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(23, 42, 34, 0.95), rgba(14, 26, 21, 0.96));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px 22px;
+      }
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 1.15rem;
+        color: var(--gold);
+      }
+      .card p,
+      .card li {
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .card ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+      .card strong {
+        color: var(--text);
+      }
+      .banner {
+        margin-top: 28px;
+        padding: 24px;
+        border-radius: 18px;
+        border: 1px solid rgba(214, 183, 123, 0.45);
+        background: radial-gradient(ellipse at center, #256f4c 0%, #144932 75%);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .banner h2 {
+        margin: 0 0 4px;
+        color: #fff;
+        font-size: 1.25rem;
+      }
+      .banner p {
+        margin: 0;
+        color: #e4efe8;
+      }
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 0.88rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      footer a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">
+          <img src="/icons/icon-192.png" alt="Bluff Master Icon" width="36" height="36" />
+          <span>Bluff Master</span>
+        </a>
+        <a class="cta" href="/">Play Bluff Free →</a>
+      </header>
+
+      <main>
+        <h1>How to Play Bluff Card Game (Official Rules)</h1>
+        <p class="lead">
+          <strong>Bluff</strong> — also known worldwide as <strong>Cheat</strong>,
+          <strong>I Doubt It</strong>, or <strong>BS</strong> — is a fast, social card game of nerve,
+          memory, and deception. Here is everything you need to play
+          <strong>Bluff Master</strong> online with 2–8 friends or offline against smart CPU
+          opponents.
+        </p>
+
+        <div class="grid">
+          <section class="card">
+            <h2>1. Objective &amp; Deck Setup</h2>
+            <ul>
+              <li>
+                <strong>Goal:</strong> Be the first player to empty your hand (0 cards) and survive
+                the final claim challenge window.
+              </li>
+              <li>
+                <strong>2–4 Players:</strong> Uses <strong>1 standard 52-card deck</strong> dealt
+                evenly face-down (maximum <strong>4 cards</strong> per play).
+              </li>
+              <li>
+                <strong>5–8 Players:</strong> Automatically uses
+                <strong>2 decks (104 cards)</strong> dealt evenly face-down (maximum
+                <strong>8 cards</strong> per play).
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>2. Opening a Round &amp; Locked Rank</h2>
+            <p>
+              The opening player selects 1 or more cards from their hand, places them
+              <strong>face-down</strong> in the center pile, and declares <strong>any rank</strong>
+              from Ace through King (for example, <em>"2 Queens"</em>).
+            </p>
+            <p>
+              <strong>Bluffing is completely legal!</strong> You can drop two Kings face-down and
+              claim "2 Queens". Once declared, that rank stays <strong>locked</strong> for every
+              subsequent play in the round.
+            </p>
+          </section>
+
+          <section class="card">
+            <h2>3. Your Turn: Play, Pass, or Call Bluff</h2>
+            <ul>
+              <li>
+                <strong>Play:</strong> Add 1–4 cards (or up to 8 with 2 decks) face-down claiming
+                the same locked rank — tell the truth or bluff.
+              </li>
+              <li>
+                <strong>Pass:</strong> Skip your turn safely. Challenge rights transfer immediately
+                to the next player in turn order.
+              </li>
+              <li>
+                <strong>Everyone Passes:</strong> If all other players pass after a claim, the
+                center pile is retired face-down and the latest claimant opens a fresh round with
+                any rank.
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>4. Calling Bluff &amp; Reveal Rules</h2>
+            <p>
+              Only the current next eligible player may press <strong>Call Bluff</strong> on the
+              latest played batch. <strong>Only that latest batch flips face-up</strong> — earlier
+              cards in the pile remain hidden.
+            </p>
+            <ul>
+              <li>
+                <strong>Bluff Caught (any card differs from the declared rank):</strong> The
+                claimant collects the entire center pile, and the challenger opens the next round.
+              </li>
+              <li>
+                <strong>True Claim (all revealed cards match):</strong> The challenger collects the
+                entire center pile, and the claimant opens the next round.
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>5. Final Claim &amp; Winning</h2>
+            <p>
+              When you play your last card(s), you become the provisional winner and a
+              <strong>30-second Final Challenge Window</strong> begins for the next eligible player
+              (timeout automatically counts as a Pass).
+            </p>
+            <ul>
+              <li>
+                <strong>You Win:</strong> If they Pass, let the timer expire, or challenge a
+                truthful final play.
+              </li>
+              <li>
+                <strong>Game Continues:</strong> If they catch your final bluff, you collect the
+                center pile and the challenger opens a new round.
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>Frequently Asked Questions</h2>
+            <p>
+              <strong>Can I play Bluff Master with friends on mobile and desktop?</strong><br />
+              Yes! Tap <em>Play with Friends</em> to generate a private 6-character room code and QR
+              invite. Friends join in seconds from any browser — no app install or login needed.
+            </p>
+            <p>
+              <strong>Can I play Bluff offline?</strong><br />
+              Yes — Bluff Master includes Easy, Medium, and Hard CPU opponents and installs as a
+              lightweight Progressive Web App (PWA) so you can play offline anytime.
+            </p>
+          </section>
+        </div>
+
+        <section class="banner">
+          <div>
+            <h2>Ready to Test Your Poker Face?</h2>
+            <p>100% free · Private 2–8 player rooms · Offline CPU mode · Zero sign-up.</p>
+          </div>
+          <a class="cta" href="/">Play Bluff Master Now →</a>
+        </section>
+      </main>
+
+      <footer>
+        <span>Bluff Master — Free Online Bluff Card Game by Jatin (@SwamiCodes)</span>
+        <a href="/">← Back to Live Game Table</a>
+      </footer>
+    </div>
+  </body>
+</html>
